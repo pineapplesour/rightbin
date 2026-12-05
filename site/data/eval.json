@@ -4,15 +4,15 @@
  "n_train": 1120,
  "headline": [
   {
-   "n": "22.2% → 3.7%",
+   "n": "22.2% → 3.2%",
    "l": "San Francisco: items sent to the wrong recycling/compost stream, top guess vs Rightbin"
   },
   {
-   "n": "27.5% → 3.0%",
+   "n": "27.5% → 1.8%",
    "l": "Seoul (13 bins): same measure"
   },
   {
-   "n": "1.7 / 0.9",
+   "n": "1.6 / 0.8",
    "l": "Questions per item on average (Seoul / San Francisco)"
   }
  ],
@@ -59,13 +59,13 @@
     {
      "head": "trained",
      "pack": "sf",
-     "policy": "ask+cond (tau=0.8, <=3 q)",
+     "policy": "ask (tau=0.8, <=3 q)",
      "n": 433,
-     "accuracy": 0.8683602771362586,
-     "contamination": 0.03695150115473441,
-     "missed_recyclables": 0.16541353383458646,
-     "questions_per_item": 0.8614318706697459,
-     "fallback_rate": 0.14318706697459585,
+     "accuracy": 0.8429561200923787,
+     "contamination": 0.03233256351039261,
+     "missed_recyclables": 0.20676691729323307,
+     "questions_per_item": 0.8175519630484989,
+     "fallback_rate": 0.20554272517321015,
      "label": "Rightbin (fine-tuned + questions)"
     }
    ]
@@ -112,13 +112,13 @@
     {
      "head": "trained",
      "pack": "seoul",
-     "policy": "ask+cond (tau=0.8, <=3 q)",
+     "policy": "ask (tau=0.8, <=3 q)",
      "n": 433,
-     "accuracy": 0.8013856812933026,
-     "contamination": 0.03002309468822171,
-     "missed_recyclables": 0.23384615384615384,
-     "questions_per_item": 1.6789838337182448,
-     "fallback_rate": 0.279445727482679,
+     "accuracy": 0.7297921478060047,
+     "contamination": 0.018475750577367205,
+     "missed_recyclables": 0.3384615384615385,
+     "questions_per_item": 1.5889145496535797,
+     "fallback_rate": 0.38799076212471134,
      "label": "Rightbin (fine-tuned + questions)"
     }
    ]

@@ -156,7 +156,7 @@ function currentStates() {
 
 function runDecision() {
   const { states, asked, p } = currentStates();
-  const dec = decide(states, S.pack, S.questions, asked, { tau: 0.8, maxQ: 3, hazardQuestion: S.items.hazard_question, condFirst: true });
+  const dec = decide(states, S.pack, S.questions, asked, { tau: 0.8, maxQ: 3, hazardQuestion: S.items.hazard_question } /* chosen on training photos: eval/select_policy.mjs */);
   if (!dec.done) return renderQuestion(dec, states);
   renderAnswer(dec, states, p);
 }

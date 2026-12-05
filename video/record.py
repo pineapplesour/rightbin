@@ -21,7 +21,8 @@ CHROME = os.path.expanduser("~/.cache/ms-playwright/chromium-1200/chrome-linux64
 ev = json.load(open(os.path.join(SITE, "data", "eval.json")))
 A = next(r for r in ev["tables"][1]["rows"] if r["label"].startswith("Shipped head"))
 Q = next(r for r in ev["tables"][1]["rows"] if r["label"].startswith("Rightbin"))
-fill = {"SEOUL_A": f"{round(100 * A['contamination'])} percent", "SEOUL_Q": f"{round(100 * Q['contamination'])} percent", "SEOUL_QPI": f"{Q['questions_per_item']:.1f}"}
+fill = {"SEOUL_A": f"{round(100 * A['contamination'])} percent", "SEOUL_Q": f"{round(100 * Q['contamination'])} percent", "SEOUL_QPI": f"{Q['questions_per_item']:.1f}",
+        "SEOUL_ACC0": f"{round(100 * A['accuracy'])} percent", "SEOUL_ACC1": f"{round(100 * Q['accuracy'])} percent"}
 scenes = json.load(open(os.path.join(HERE, "scenes.json")))
 for s in scenes:
     s["say"] = s["say"].format(**fill) if "{" in s["say"] else s["say"]

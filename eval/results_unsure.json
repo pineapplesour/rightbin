@@ -33,7 +33,7 @@
    "accuracy": 0.6674364896073903,
    "contamination": 0.03002309468822171,
    "missed_recyclables": 0.48872180451127817,
-   "questions_per_item": 1.6651270207852193,
+   "questions_per_item": 1.5150115473441108,
    "fallback_rate": 0.6466512702078522
   },
   {
@@ -44,7 +44,7 @@
    "accuracy": 0.6120092378752887,
    "contamination": 0.011547344110854504,
    "missed_recyclables": 0.6090225563909775,
-   "questions_per_item": 1.789838337182448,
+   "questions_per_item": 1.5958429561200924,
    "fallback_rate": 0.74364896073903
   },
   {
@@ -55,7 +55,7 @@
    "accuracy": 0.5219399538106235,
    "contamination": 0,
    "missed_recyclables": 0.7744360902255639,
-   "questions_per_item": 1.8429561200923787,
+   "questions_per_item": 1.6050808314087759,
    "fallback_rate": 0.859122401847575
   },
   {
@@ -66,7 +66,7 @@
    "accuracy": 0.6120092378752887,
    "contamination": 0.011547344110854504,
    "missed_recyclables": 0.6090225563909775,
-   "questions_per_item": 1.789838337182448,
+   "questions_per_item": 1.5958429561200924,
    "fallback_rate": 0.74364896073903
   },
   {
@@ -99,7 +99,7 @@
    "accuracy": 0.3325635103926097,
    "contamination": 0.011547344110854504,
    "missed_recyclables": 0.8892307692307693,
-   "questions_per_item": 2.212471131639723,
+   "questions_per_item": 2.064665127020785,
    "fallback_rate": 0.8545034642032333
   },
   {
@@ -110,7 +110,7 @@
    "accuracy": 0.302540415704388,
    "contamination": 0.004618937644341801,
    "missed_recyclables": 0.9292307692307692,
-   "questions_per_item": 2.323325635103926,
+   "questions_per_item": 2.143187066974596,
    "fallback_rate": 0.9260969976905312
   },
   {
@@ -121,7 +121,7 @@
    "accuracy": 0.26558891454965355,
    "contamination": 0.004618937644341801,
    "missed_recyclables": 0.9784615384615385,
-   "questions_per_item": 2.367205542725173,
+   "questions_per_item": 2.163972286374134,
    "fallback_rate": 0.9699769053117783
   },
   {
@@ -132,7 +132,7 @@
    "accuracy": 0.302540415704388,
    "contamination": 0.004618937644341801,
    "missed_recyclables": 0.9292307692307692,
-   "questions_per_item": 2.323325635103926,
+   "questions_per_item": 2.143187066974596,
    "fallback_rate": 0.9260969976905312
   },
   {
@@ -165,7 +165,7 @@
    "accuracy": 0.74364896073903,
    "contamination": 0.057736720554272515,
    "missed_recyclables": 0.3233082706766917,
-   "questions_per_item": 1.2655889145496535,
+   "questions_per_item": 1.1870669745958429,
    "fallback_rate": 0.46882217090069284
   },
   {
@@ -176,7 +176,7 @@
    "accuracy": 0.6928406466512702,
    "contamination": 0.020785219399538105,
    "missed_recyclables": 0.462406015037594,
-   "questions_per_item": 1.5519630484988454,
+   "questions_per_item": 1.4041570438799076,
    "fallback_rate": 0.6235565819861432
   },
   {
@@ -187,7 +187,7 @@
    "accuracy": 0.6166281755196305,
    "contamination": 0,
    "missed_recyclables": 0.6165413533834586,
-   "questions_per_item": 1.6905311778290992,
+   "questions_per_item": 1.4688221709006928,
    "fallback_rate": 0.7575057736720554
   },
   {
@@ -198,7 +198,7 @@
    "accuracy": 0.6928406466512702,
    "contamination": 0.020785219399538105,
    "missed_recyclables": 0.462406015037594,
-   "questions_per_item": 1.5519630484988454,
+   "questions_per_item": 1.4064665127020786,
    "fallback_rate": 0.6235565819861432
   },
   {
@@ -231,7 +231,7 @@
    "accuracy": 0.4110854503464203,
    "contamination": 0.016166281755196306,
    "missed_recyclables": 0.7784615384615384,
-   "questions_per_item": 2.224018475750577,
+   "questions_per_item": 2.087759815242494,
    "fallback_rate": 0.7852193995381063
   },
   {
@@ -242,7 +242,7 @@
    "accuracy": 0.3787528868360277,
    "contamination": 0.004618937644341801,
    "missed_recyclables": 0.8246153846153846,
-   "questions_per_item": 2.346420323325635,
+   "questions_per_item": 2.1778290993071594,
    "fallback_rate": 0.836027713625866
   },
   {
@@ -253,7 +253,7 @@
    "accuracy": 0.3140877598152425,
    "contamination": 0,
    "missed_recyclables": 0.9107692307692308,
-   "questions_per_item": 2.496535796766744,
+   "questions_per_item": 2.2540415704387993,
    "fallback_rate": 0.9145496535796767
   },
   {
@@ -264,7 +264,7 @@
    "accuracy": 0.3787528868360277,
    "contamination": 0.004618937644341801,
    "missed_recyclables": 0.8246153846153846,
-   "questions_per_item": 2.348729792147806,
+   "questions_per_item": 2.1824480369515014,
    "fallback_rate": 0.836027713625866
   }
  ]

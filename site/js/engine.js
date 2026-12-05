@@ -77,20 +77,29 @@ export function optionsOf(question) {
   return question && question.options ? question.options.map((o) => o.id) : [1, 0];
 }
 
-// Likelihood of answer a for state s: 1 or 0 when the item defines the attribute, uniform when it does not.
-function lik(s, q, a, nOpts) {
+// People sometimes answer wrongly. ANSWER_ERR is the assumed chance of a wrong answer, so one wrong answer
+// lowers an item's probability instead of ruling it out (chosen on training photos, see eval/select_policy.mjs).
+export const ANSWER_ERR = 0.05;
+
+// Likelihood of answer a for state s: 1-err for the item's own answer, err spread over the others; uniform when
+// the item does not define the attribute.
+function lik(s, q, a, nOpts, err) {
   const v = s.q[q];
-  return v === undefined ? 1 / nOpts : v === a ? 1 : 0;
+  return v === undefined ? 1 / nOpts : v === a ? 1 - err : err / (nOpts - 1);
 }
 
-export function update(states, q, answer, questions = {}) {
-  const n = optionsOf(questions[q]).length;
-  return states.map((st) => ({ ...st, p: st.p * lik(st, q, answer, n) }));
+// A question marked "exact" (the battery/plug safety question) is taken at its word: answering yes sends the item
+// to the safe stream even if the photo disagreed.
+const errFor = (questions, q, err) => (questions[q] && questions[q].exact ? 0 : err);
+
+export function update(states, q, answer, questions = {}, err = ANSWER_ERR) {
+  const n = optionsOf(questions[q]).length, e = errFor(questions, q, err);
+  return states.map((st) => ({ ...st, p: st.p * lik(st, q, answer, n, e) }));
 }
 
 // Pick the question whose answer is expected to make us most sure about the bin.
 // questions = {id: {text, options?}}
-export function chooseQuestion(states, questions, asked = []) {
+export function chooseQuestion(states, questions, asked = [], err = ANSWER_ERR) {
   const [, cur] = best(binDist(states));
   const tot = states.reduce((a, s) => a + s.p, 0) || 1;
   let bestQ = null, bestV = cur;
@@ -99,10 +108,10 @@ export function chooseQuestion(states, questions, asked = []) {
     const opts = optionsOf(questions[q]);
     let v = 0, informative = 0;
     for (const a of opts) {
-      const pa = states.reduce((acc, s) => acc + s.p * lik(s, q, a, opts.length), 0) / tot;
+      const pa = states.reduce((acc, s) => acc + s.p * lik(s, q, a, opts.length, errFor(questions, q, err)), 0) / tot;
       if (pa < 1e-4) continue;
       if (pa < 1 - 1e-3) informative++;
-      v += pa * best(binDist(update(states, q, a, questions)))[1];
+      v += pa * best(binDist(update(states, q, a, questions, err)))[1];
     }
     if (informative < 2) continue;
     if (v > bestV + 1e-9) { bestV = v; bestQ = q; }
@@ -136,7 +145,7 @@ export function decide(states, pack, questions, asked, opts = {}) {
   }
   if (conf >= tau) return { done: true, bin, conf, dist: d, reason: "confident" };
   if (asked.length < maxQ) {
-    const c = chooseQuestion(states, questions, asked);
+    const c = chooseQuestion(states, questions, asked, opts.err ?? ANSWER_ERR);
     if (c.q && c.gain >= minGain) return { done: false, question: c.q, gain: c.gain, conf, dist: d };
   }
   return { done: true, bin: pack.fallback.bin, conf, dist: d, reason: "fallback", guess: bin };

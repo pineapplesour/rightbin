@@ -1,5 +1,5 @@
 [
- {"id": "title", "say": "About seventeen percent of what goes into a recycling cart in the US does not belong there. And the rules change from city to city. This is Rightbin."},
+ {"id": "title", "say": "About seventeen percent, by weight, of what goes into a recycling cart in the US does not belong there. And the rules change from city to city. This is Rightbin."},
  {"id": "camera", "say": "Point your phone at one item. A vision model runs entirely in the browser, so the photo never leaves the phone. Rightbin answers with San Francisco's own rules: blue cart, cap on."},
  {"id": "seoul", "say": "Switch the city to Seoul, and the same bottle needs a different bin. A photo cannot prove it is a clear drink bottle, so Rightbin asks one question instead of guessing."},
  {"id": "eggs", "say": "Eggshells are compost in San Francisco. In Korea they are not food waste at all: they go in the pay-as-you-throw bag. Every rule links to its official source."},
@@ -8,6 +8,6 @@
  {"id": "audit", "say": "Most communities never measure their contamination rate. Bin audit mode turns a sample of one bin into a number. Here is a dorm kitchen's blue cart: log each item, by camera or by hand. Seven items, and four of them do not belong: a plastic bag, a snack bag, a greasy pizza box and a battery."},
  {"id": "sign", "say": "Then print a sign that targets exactly those items, and audit the same bin again next week to see whether it worked."},
  {"id": "rules", "say": "A city is one JSON file that maps fifty-five everyday items to its bins, with a citation for every rule. Rules the source does not name are marked as our reading. No retraining."},
- {"id": "numbers", "say": "We measured it on held-out photos of real litter. In Seoul, the model's top guess alone sent {SEOUL_A} of items into the wrong recycling stream. With Rightbin's questions and its when-in-doubt rule, that drops to {SEOUL_Q}, at about {SEOUL_QPI} questions per item."},
+ {"id": "numbers", "say": "We measured it on held-out photos of real litter, with a simulated user answering the questions. In Seoul, the model's top guess alone sent {SEOUL_A} of items into the wrong recycling stream. With Rightbin's questions and its when-in-doubt rule, that drops to {SEOUL_Q}, and the share of items in the right bin rises from {SEOUL_ACC0} to {SEOUL_ACC1}."},
  {"id": "close", "say": "Rightbin works offline, needs no account, and keeps every photo on your phone. Try it at rightbin dot pages dot dev."}
 ]

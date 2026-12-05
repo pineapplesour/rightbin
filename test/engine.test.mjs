@@ -58,7 +58,7 @@ test('same eggshells, different cities', () => {
 test('material question separates a can from a bottle', () => {
   const st = buildStates(items.items, packs.seoul, mix([['drink_can', 0.5], ['pet_bottle_clear', 0.5]]));
   const c = chooseQuestion(st, Q, []);
-  assert.ok(c.q); assert.ok(c.expected > 0.99);
+  assert.ok(c.q); assert.ok(c.expected > 0.9); // < 1 because a person can answer wrongly (ANSWER_ERR)
 });
 
 test('battery possibility triggers the safety question first', () => {
@@ -67,6 +67,16 @@ test('battery possibility triggers the safety question first', () => {
   assert.equal(d.done, false); assert.equal(d.question, 'power'); assert.equal(d.reason, 'hazard');
   const yes = update(st, 'power', 1, Q);
   assert.equal(decide(yes, packs.sf, Q, ['power'], { hazardQuestion: 'power' }).bin, 'dropoff');
+});
+
+test('one wrong answer lowers the right item instead of ruling it out', () => {
+  let st = buildStates(items.items, packs.sf, onehot('pet_bottle_clear'));
+  st = update(st, 'material', 'paper', Q); // wrong answer
+  const d = binDist(st);
+  assert.ok(d.recycle > 0.99, 'the only candidate item keeps its bin');
+  let st2 = buildStates(items.items, packs.sf, mix([['pet_bottle_clear', 0.6], ['paper_cup', 0.4]]));
+  st2 = update(st2, 'material', 'paper', Q);
+  assert.ok(st2.find((s) => s.item === 'pet_bottle_clear').p > 0, 'bottle still possible after a wrong answer');
 });
 
 test('unsure after max questions falls back to the city default', () => {

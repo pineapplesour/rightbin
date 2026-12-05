@@ -58,7 +58,8 @@
   },
   "power": {
    "text": "Does it have a battery, plug, cable or lights?",
-   "ko": "배터리·전원선·조명이 들어 있나요?"
+   "ko": "배터리·전원선·조명이 들어 있나요?",
+   "exact": true
   },
   "foam": {
    "text": "Is it foam (Styrofoam) that squeaks and crumbles into little beads?",

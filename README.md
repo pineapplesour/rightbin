@@ -23,20 +23,20 @@ Rightbin attacks the two ends of that problem:
 
 ## Results (held-out, reproducible)
 
-433 crops of real litter from 254 held-out TACO photos. "Contaminating" = items (by count, not weight) sent into a recycling or compost stream they do not belong in.
+433 crops of real litter from 254 held-out TACO photos. "Contaminating" = items (by count, not weight) sent into a recycling or compost stream they do not belong in. The decision policy was chosen on the training photos only; the test set was evaluated once with it.
 
 | City | Policy | Right bin | Contaminating | Recyclables missed | Questions / item |
 |---|---|---|---|---|---|
 | San Francisco | Top guess | 73.4% | 22.2% | 9.8% | 0.00 |
 | San Francisco | Top guess + when-in-doubt fallback, no questions | 69.3% | 2.1% | 46.2% | 0.00 |
-| San Francisco | **Rightbin**: + questions | 86.8% | 3.7% | 16.5% | 0.86 |
+| San Francisco | **Rightbin**: + questions | 84.3% | 3.2% | 20.7% | 0.82 |
 | Seoul | Top guess | 55.7% | 27.5% | 46.2% | 0.00 |
 | Seoul | Top guess + when-in-doubt fallback, no questions | 37.9% | 0.5% | 82.5% | 0.00 |
-| Seoul | **Rightbin**: + questions | 80.1% | 3.0% | 23.4% | 1.68 |
+| Seoul | **Rightbin**: + questions | 73.0% | 1.8% | 33.8% | 1.59 |
 
-**Read it in two steps.** Refusing to guess (the "when in doubt" fallback) is what keeps recycling clean, but on its own it sends most items to the fallback bin and loses most recyclables. The questions are what make that affordable: Rightbin puts **86.8% (SF) and 80.1% (Seoul)** of items in the right bin, up from 73.4% and 55.7% for the model's top guess, while contamination stays at 3-4% instead of 22-28%. The remaining cost is visible too: in San Francisco, recyclables missed rise from 9.8% to 16.5%.
+**Read it in two steps.** Refusing to guess (the "when in doubt" fallback) is what keeps recycling clean, but on its own it sends most items to the fallback bin and loses most recyclables. The questions are what make that affordable: Rightbin puts **84.3% (SF) and 73.0% (Seoul)** of items in the right bin, up from 73.4% and 55.7% for the model's top guess, while contamination falls from 22.2% / 27.5% to 3.2% / 1.8%. The cost is visible too: 20.6% (SF) and 38.8% (Seoul) of items end in the "when in doubt" bin, and in San Francisco recyclables missed rise from 9.8% to 20.7%.
 
-**What the numbers do and do not show.** Question answers come from a simulated user who answers from the item's attributes, which is optimistic. With 10% / 20% of answers wrong, Rightbin still gets SF 83.1% / 80.4% right and 5.8% / 6.9% contaminating, Seoul 71.6% / 68.8% and 6.2% / 9.9%. Ground truth is our own cited rule packs. We have not yet run a study with people at real bins. Full tables, item top-1 (54.0% over 55 items) and a material check on TrashNet and RealWaste: [eval/results.md](eval/results.md).
+**What the numbers do and do not show.** Question answers come from a simulated user who answers from the item's attributes, which is optimistic. The engine assumes people answer wrongly 5% of the time, so one wrong answer lowers an item instead of ruling it out. With 10% / 20% of answers actually wrong, Rightbin gets SF 82.4% / 79.2% right and 4.2% / 5.5% contaminating, Seoul 68.4% / 61.9% and 3.7% / 7.2%. Ground truth is our own cited rule packs. We have not yet run a study with people at real bins. Full tables, item top-1 (54.0% over 55 items) and a material check on TrashNet and RealWaste: [eval/results.md](eval/results.md).
 
 ## How it works
 
@@ -56,6 +56,7 @@ photo -> CLIP ViT-B/32 image encoder (int8 ONNX, WebAssembly, on device)
 - **Item, not material.** "Plastic" is not an answer: a clear water bottle, a snack bag and a foam cup are all plastic and go in three different bins in Seoul. The model predicts 55 shared items; packs map items to bins.
 - **Text-anchored head.** The head starts from CLIP text prompts (5 templates x 2-5 descriptions per item) and learns a small correction on 1,120 TACO crops with an L2 pull back to the prompts. Its output is then blended with the untouched prompt head (geometric mean, weight 0.75 / 0.25), so items with few or no training photos (pizza boxes, batteries, receipts) are not drowned out. The regularisation, the blend weight and both temperatures were chosen on out-of-fold predictions from grouped 5-fold cross-validation on the training photos only.
 - **Questions chosen by expected value.** Each question has a likelihood per item (yes/no or one of six materials). The engine picks the question that maximises the expected probability of the most likely bin after the answer. "Not sure" is always allowed.
+- **Robust to wrong answers, policy chosen without the test set.** Answers update the probabilities with an assumed 5% error rate ("is it a battery?" is the exception: a yes is taken at its word). The threshold, the error rate and the question rules were chosen by `eval/select_policy.mjs` on out-of-fold predictions for the training photos.
 - **Same code in the app and the evaluation.** `site/js/engine.js` is imported by the browser and by `eval/run_eval.mjs`. The browser and Python use the same area-average resize, so the embeddings used for training and evaluation match what the app computes (checked in `e2e/smoke.py`).
 
 ## Rule packs
@@ -90,6 +91,7 @@ python ml/embed_images.py DATA MODEL_DIR EMB          # image crops -> vectors (
 python ml/train_head.py EMB site/data EVALSET         # head + held-out export
 node eval/run_eval.mjs EVALSET eval/results.json --site   # + --noise=0.1 / --noise=0.2 / --unsure variants
 python eval/make_results_md.py
+node eval/select_policy.mjs EVALSET eval/policy_selection.json   # how the shipped policy was chosen (training photos only)
 python e2e/smoke.py http://localhost:8897/            # browser end-to-end test
 ```
 

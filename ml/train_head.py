@@ -117,6 +117,10 @@ json.dump(head_json(W_eff, b_eff, SCALE, "trained+zeroshot ensemble"), open(os.p
 json.dump(head_json(W0, np.zeros(K), SCALE / zs_T, "zeroshot"), open(os.path.join(SITE_DATA, "head_zeroshot.json"), "w"))
 json.dump(report, open(os.path.join(EVAL_DATA, "train_report.json"), "w"), indent=1)
 json.dump({"emb": b64(E[te]), "dim": D, "meta": [m for m, k in zip(meta, te) if k]}, open(os.path.join(EVAL_DATA, "taco_test.json"), "w"))
+# out-of-fold item logits of the shipped (blended) head on the training photos: used only to choose the decision
+# policy (threshold, answer-error rate) without touching the test set (eval/select_policy.mjs)
+Zoof = beta * oof[lam] / T + (1 - beta) * Z0 / zs_T
+json.dump({"logits": b64(Zoof), "k": K, "meta": [m for m, k in zip(meta, tr) if k]}, open(os.path.join(EVAL_DATA, "taco_train_oof.json"), "w"))
 for name in ["trashnet", "realwaste"]:
     p = os.path.join(EMB, name + ".npz")
     if os.path.exists(p):

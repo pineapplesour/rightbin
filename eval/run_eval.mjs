@@ -5,14 +5,16 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { itemProbs, buildStates, decide, update, binDist, optionsOf } from '../site/js/engine.js';
+import { itemProbs, ANSWER_ERR } from '../site/js/engine.js';
+import { scoreSet } from './sim.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, '..', 'site');
 const [dataDir, outPath] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const siteOut = process.argv.includes('--site');
 const noise = Number((process.argv.find((a) => a.startsWith('--noise=')) || '--noise=0').split('=')[1]);
-const unsure = process.argv.includes('--unsure'); // user who answers "not sure" to every question
+const unsure = process.argv.includes('--unsure');
+const errArg = process.argv.find((a) => a.startsWith('--err=')); // override the engine's assumed answer-error rate // user who answers "not sure" to every question
 const J = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const f32 = (b64) => { const b = Buffer.from(b64, 'base64'); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); };
 const loadHead = (p) => { const h = J(p); return { ...h, W: f32(h.W), b: f32(h.b) }; };
@@ -24,53 +26,13 @@ const test = J(path.join(dataDir, 'taco_test.json'));
 const E = f32(test.emb), D = test.dim;
 const questions = items.questions;
 
-let seed = 12345;
-const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 
-function truthFor(pack, itemId, condValue) {
-  const r = pack.rules[itemId];
-  return r.cond ? (condValue ? r.yes : r.no).bin : r.bin;
-}
-
-function runOne(emb, head, pack, truthItem, condValue, policy) {
-  const p = itemProbs(emb, head);
-  let states = buildStates(items.items, pack, p);
-  const it = items.items.find((x) => x.id === truthItem);
-  const r = pack.rules[truthItem];
-  const truthQ = { ...it.q, ...(r.cond ? { [r.cond]: condValue ? 1 : 0 } : {}) };
-  const asked = [];
-  if (policy.argmax) {
-    const d = binDist(states); const bin = Object.entries(d).sort((a, b) => b[1] - a[1])[0][0];
-    return { bin, asked: 0, fallback: false };
-  }
-  for (;;) {
-    const dec = decide(states, pack, questions, asked, policy);
-    if (dec.done) return { bin: dec.bin, asked: asked.length, fallback: dec.reason === 'fallback' };
-    asked.push(dec.question);
-    const v = truthQ[dec.question];
-    if (v === undefined || unsure) continue; // user taps "not sure"
-    let ans = v;
-    if (noise && rand() < noise) { const o = optionsOf(questions[dec.question]).filter((x) => x !== v); ans = o[Math.floor(rand() * o.length)]; }
-    states = update(states, dec.question, ans, questions);
-  }
-}
-
+const ERR = errArg ? Number(errArg.split('=')[1]) : ANSWER_ERR;
 function evaluate(headName, packId, policy) {
-  const head = heads[headName], pack = packs[packId];
-  const contamBins = new Set(pack.bins.filter((b) => b.contaminant_if_wrong).map((b) => b.id));
-  let n = 0, ok = 0, contam = 0, lost = 0, q = 0, fb = 0, recyclableTruth = 0;
-  seed = 12345;
-  test.meta.forEach((m, i) => {
-    if (!pack.rules[m.item]) return;
-    const condValue = rand() < 0.5;
-    const truth = truthFor(pack, m.item, condValue);
-    const res = runOne(E.subarray(i * D, (i + 1) * D), head, pack, m.item, condValue, policy);
-    n++; q += res.asked; fb += res.fallback ? 1 : 0;
-    if (res.bin === truth) ok++;
-    else if (contamBins.has(res.bin)) contam++;
-    if (contamBins.has(truth)) { recyclableTruth++; if (res.bin !== truth) lost++; }
-  });
-  return { head: headName, pack: packId, policy: policy.name, n, accuracy: ok / n, contamination: contam / n, missed_recyclables: lost / Math.max(recyclableTruth, 1), questions_per_item: q / n, fallback_rate: fb / n };
+  const head = heads[headName];
+  policy = { err: ERR, ...policy };
+  const r = scoreSet((i) => itemProbs(E.subarray(i * D, (i + 1) * D), head), test.meta, items, packs[packId], policy, { noise, unsure });
+  return { head: headName, pack: packId, policy: policy.name, ...r };
 }
 
 const HZ = items.hazard_question;
@@ -123,7 +85,7 @@ void matOf;
 if (siteOut) {
   const tr = J(path.join(dataDir, 'train_report.json'));
   const find = (h, p, pol) => rows.find((r) => r.head === h && r.pack === p && r.policy === pol);
-  const A = 'argmax (no questions)', F = 'fallback only (tau=0.8, 0 q)', Q = 'ask+cond (tau=0.8, <=3 q)';
+  const A = 'argmax (no questions)', F = 'fallback only (tau=0.8, 0 q)', Q = 'ask (tau=0.8, <=3 q)'; // Q = the shipped policy, chosen on training photos (eval/select_policy.mjs)
   const lab = (r, l) => ({ ...r, label: l });
   const tables = ['sf', 'seoul'].map((pk) => ({
     title: packs[pk].name,
