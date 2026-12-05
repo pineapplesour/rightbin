@@ -1,0 +1,12 @@
+{
+ "model": "Xenova/clip-vit-base-patch32 onnx/vision_model_quantized.onnx (MIT)",
+ "sha256": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299",
+ "bytes": 89117001,
+ "parts": [
+  "vision.part0",
+  "vision.part1",
+  "vision.part2",
+  "vision.part3"
+ ],
+ "fallback": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/main/onnx/vision_model_quantized.onnx"
+}

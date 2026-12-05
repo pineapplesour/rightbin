@@ -1,0 +1,13 @@
+[
+ {"id": "title", "say": "About seventeen percent of what goes into a recycling cart in the US does not belong there. And the rules change from city to city. This is Rightbin."},
+ {"id": "camera", "say": "Point your phone at one item. A vision model runs entirely in the browser, so the photo never leaves the phone. Rightbin answers with San Francisco's own rules: blue cart, cap on."},
+ {"id": "seoul", "say": "Switch the city to Seoul, and the same bottle needs a different bin. A photo cannot prove it is a clear drink bottle, so Rightbin asks one question instead of guessing."},
+ {"id": "eggs", "say": "Eggshells are compost in San Francisco. In Korea they are not food waste at all: they go in the pay-as-you-throw bag. Every rule links to its official source."},
+ {"id": "pizza", "say": "For a pizza box, the deciding fact is grease, which a camera cannot see. So Rightbin asks, and follows your answer."},
+ {"id": "battery", "say": "Batteries start fires in garbage trucks. Whenever there is even a five percent chance, Rightbin asks first, and sends it to a drop-off instead of the cart."},
+ {"id": "audit", "say": "Most communities never measure their contamination rate. Bin audit mode turns a sample of one bin into a number. Log each item, by camera or by hand, and get the contamination rate and the top offenders."},
+ {"id": "sign", "say": "Then print a sign that targets exactly those items, and audit the same bin again next week to see whether it worked."},
+ {"id": "rules", "say": "A city is one JSON file that maps fifty-five everyday items to its bins, with a citation for every rule. Rules the source does not name are marked as our reading. No retraining."},
+ {"id": "numbers", "say": "We measured it on held-out photos of real litter. In Seoul, the model's top guess alone sent {SEOUL_A} of items into the wrong recycling stream. With Rightbin's questions and its when-in-doubt rule, that drops to {SEOUL_Q}, at about {SEOUL_QPI} questions per item."},
+ {"id": "close", "say": "Rightbin works offline, needs no account, and keeps every photo on your phone. Try it at rightbin dot pages dot dev."}
+]

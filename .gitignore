@@ -1,0 +1,4 @@
+site/model/vision.part*
+node_modules/
+__pycache__/
+*.pyc

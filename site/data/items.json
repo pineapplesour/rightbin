@@ -1,0 +1,1158 @@
+{
+ "version": 1,
+ "note": "Shared item vocabulary. The vision model only ever predicts these items; each city pack maps items to its own bins. prompts are fed to the CLIP text encoder offline (ml/build_text.py).",
+ "questions": {
+  "material": {
+   "text": "What is it mostly made of?",
+   "ko": "주로 무엇으로 만들어졌나요?",
+   "options": [
+    {
+     "id": "plastic",
+     "text": "Plastic",
+     "ko": "플라스틱·비닐"
+    },
+    {
+     "id": "paper",
+     "text": "Paper or cardboard",
+     "ko": "종이"
+    },
+    {
+     "id": "metal",
+     "text": "Metal",
+     "ko": "금속"
+    },
+    {
+     "id": "glass",
+     "text": "Glass or ceramic",
+     "ko": "유리·도자기"
+    },
+    {
+     "id": "food",
+     "text": "Food or plant",
+     "ko": "음식·식물"
+    },
+    {
+     "id": "other",
+     "text": "Something else (fabric, electronics, mixed)",
+     "ko": "기타(천·전자제품·복합)"
+    }
+   ]
+  },
+  "food": {
+   "text": "Is there food, grease or liquid on it that won't come off with a quick rinse?",
+   "ko": "헹궈도 안 지워지는 음식물·기름이 묻어 있나요?",
+   "if": "it has food or grease on it that won't rinse off",
+   "ifnot": "it is clean"
+  },
+  "film": {
+   "text": "Is it soft and flexible, like a bag or wrapper you can scrunch in your hand?",
+   "ko": "손으로 구길 수 있는 얇은 봉지·포장지인가요?"
+  },
+  "clear_drink": {
+   "text": "Is it a clear, colorless water or drink bottle?",
+   "ko": "색이 없는 투명한 생수·음료 페트병인가요?"
+  },
+  "bottle_jar": {
+   "text": "Is it an unbroken glass bottle or jar (not a drinking glass, dish or broken piece)?",
+   "ko": "깨지지 않은 유리병이나 유리 단지인가요? (유리컵·그릇·깨진 조각 아님)"
+  },
+  "power": {
+   "text": "Does it have a battery, plug, cable or lights?",
+   "ko": "배터리·전원선·조명이 들어 있나요?"
+  },
+  "foam": {
+   "text": "Is it foam (Styrofoam) that squeaks and crumbles into little beads?",
+   "ko": "부스러지는 스티로폼인가요?"
+  },
+  "hard_scrap": {
+   "text": "Is it a bone, shell, fruit pit or eggshell?",
+   "ko": "뼈·조개껍데기·과일 씨·달걀 껍데기인가요?"
+  },
+  "carton": {
+   "text": "Is it a milk or juice carton (paper with a waterproof coating)?",
+   "ko": "우유팩·주스팩 같은 종이팩인가요?"
+  },
+  "metal": {
+   "text": "Is it made of metal?",
+   "ko": "금속으로 만든 건가요?"
+  },
+  "paper": {
+   "text": "Is it made of paper or cardboard?",
+   "ko": "종이나 골판지로 만든 건가요?"
+  }
+ },
+ "items": [
+  {
+   "id": "pet_bottle_clear",
+   "name": "Clear plastic drink bottle",
+   "ko": "투명 페트병",
+   "q": {
+    "material": "plastic",
+    "clear_drink": 1,
+    "film": 0,
+    "foam": 0,
+    "metal": 0,
+    "paper": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a clear plastic water bottle",
+    "a transparent plastic soda bottle",
+    "an empty clear PET drink bottle",
+    "a crushed clear plastic bottle"
+   ]
+  },
+  {
+   "id": "plastic_bottle_other",
+   "name": "Other plastic bottle",
+   "ko": "기타 플라스틱 병",
+   "q": {
+    "material": "plastic",
+    "clear_drink": 0,
+    "film": 0,
+    "foam": 0,
+    "metal": 0,
+    "paper": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a colored plastic bottle",
+    "a white plastic shampoo bottle",
+    "a plastic detergent bottle",
+    "an opaque plastic milk jug"
+   ]
+  },
+  {
+   "id": "glass_bottle",
+   "name": "Glass bottle",
+   "ko": "유리병",
+   "q": {
+    "material": "glass",
+    "bottle_jar": 1,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a glass bottle",
+    "a green glass beer bottle",
+    "a brown glass bottle",
+    "an empty wine bottle"
+   ]
+  },
+  {
+   "id": "glass_jar",
+   "name": "Glass jar",
+   "ko": "유리 단지",
+   "q": {
+    "material": "glass",
+    "bottle_jar": 1,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a glass jar",
+    "an empty glass food jar",
+    "a glass jam jar"
+   ]
+  },
+  {
+   "id": "broken_glass",
+   "name": "Broken glass",
+   "ko": "깨진 유리",
+   "q": {
+    "material": "glass",
+    "bottle_jar": 0,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "broken glass",
+    "shards of broken glass",
+    "a broken glass bottle in pieces"
+   ]
+  },
+  {
+   "id": "glassware_ceramic",
+   "name": "Drinking glass, mug or dish",
+   "ko": "유리컵·도자기 그릇",
+   "q": {
+    "material": "glass",
+    "bottle_jar": 0,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a drinking glass",
+    "a ceramic mug",
+    "a ceramic plate",
+    "a porcelain bowl"
+   ]
+  },
+  {
+   "id": "drink_can",
+   "name": "Drink can",
+   "ko": "음료 캔",
+   "q": {
+    "material": "metal",
+    "metal": 1,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "an aluminum soda can",
+    "a crushed drink can",
+    "a beer can"
+   ]
+  },
+  {
+   "id": "food_can",
+   "name": "Food can",
+   "ko": "통조림 캔",
+   "q": {
+    "material": "metal",
+    "metal": 1,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a tin food can",
+    "an empty steel soup can",
+    "an opened tin can"
+   ]
+  },
+  {
+   "id": "aerosol_can",
+   "name": "Spray can",
+   "ko": "스프레이·부탄가스 캔",
+   "q": {
+    "material": "metal",
+    "metal": 1,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "an aerosol spray can",
+    "a spray paint can",
+    "a butane gas canister"
+   ]
+  },
+  {
+   "id": "pop_tab",
+   "name": "Can pull tab",
+   "ko": "캔 따개",
+   "q": {
+    "material": "metal",
+    "metal": 1,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a pull tab from a soda can",
+    "a small aluminum can tab"
+   ]
+  },
+  {
+   "id": "metal_cap",
+   "name": "Metal cap or lid",
+   "ko": "금속 병뚜껑",
+   "q": {
+    "material": "metal",
+    "metal": 1,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a metal bottle cap",
+    "a beer bottle cap",
+    "a metal jar lid"
+   ]
+  },
+  {
+   "id": "aluminium_foil",
+   "name": "Aluminum foil",
+   "ko": "알루미늄 호일",
+   "q": {
+    "material": "metal",
+    "metal": 1,
+    "paper": 0,
+    "film": 1,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "crumpled aluminum foil",
+    "a sheet of tin foil",
+    "an aluminum foil tray"
+   ]
+  },
+  {
+   "id": "scrap_metal",
+   "name": "Scrap metal",
+   "ko": "고철",
+   "q": {
+    "material": "metal",
+    "metal": 1,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a piece of scrap metal",
+    "a rusty metal pipe",
+    "a metal coat hanger",
+    "an old frying pan"
+   ]
+  },
+  {
+   "id": "plastic_cap",
+   "name": "Plastic bottle cap",
+   "ko": "플라스틱 병뚜껑",
+   "q": {
+    "material": "plastic",
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "foam": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a plastic bottle cap",
+    "a small plastic screw cap"
+   ]
+  },
+  {
+   "id": "plastic_lid",
+   "name": "Plastic lid",
+   "ko": "플라스틱 뚜껑",
+   "q": {
+    "material": "plastic",
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "foam": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a plastic coffee cup lid",
+    "a plastic container lid"
+   ]
+  },
+  {
+   "id": "plastic_straw",
+   "name": "Plastic straw",
+   "ko": "플라스틱 빨대",
+   "q": {
+    "material": "plastic",
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "foam": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a plastic drinking straw",
+    "a bent plastic straw"
+   ]
+  },
+  {
+   "id": "plastic_cup",
+   "name": "Plastic cup",
+   "ko": "플라스틱 컵",
+   "q": {
+    "material": "plastic",
+    "foam": 0,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a disposable plastic cup",
+    "a clear plastic iced coffee cup",
+    "a plastic party cup"
+   ]
+  },
+  {
+   "id": "paper_cup",
+   "name": "Paper cup",
+   "ko": "종이컵",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "metal": 0,
+    "film": 0,
+    "carton": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a paper coffee cup",
+    "a disposable paper cup",
+    "a takeaway coffee cup"
+   ]
+  },
+  {
+   "id": "foam_cup",
+   "name": "Foam cup",
+   "ko": "스티로폼 컵",
+   "q": {
+    "material": "plastic",
+    "foam": 1,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a styrofoam cup",
+    "a foam instant noodle cup",
+    "a white foam cup"
+   ]
+  },
+  {
+   "id": "foam_food_container",
+   "name": "Foam food tray or box",
+   "ko": "스티로폼 식품 용기",
+   "q": {
+    "material": "plastic",
+    "foam": 1,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a styrofoam takeout box",
+    "a foam meat tray",
+    "a white foam food container"
+   ]
+  },
+  {
+   "id": "styrofoam_block",
+   "name": "Foam packaging",
+   "ko": "스티로폼 완충재",
+   "q": {
+    "material": "plastic",
+    "foam": 1,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a block of styrofoam packaging",
+    "pieces of polystyrene foam",
+    "a styrofoam box"
+   ]
+  },
+  {
+   "id": "plastic_food_container",
+   "name": "Plastic food container or tub",
+   "ko": "플라스틱 식품 용기",
+   "q": {
+    "material": "plastic",
+    "foam": 0,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a plastic takeout container",
+    "a clear plastic clamshell box",
+    "a plastic yogurt tub",
+    "a plastic food tray"
+   ]
+  },
+  {
+   "id": "plastic_utensils",
+   "name": "Plastic cutlery",
+   "ko": "일회용 플라스틱 수저",
+   "q": {
+    "material": "plastic",
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "foam": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a plastic fork",
+    "a disposable plastic spoon",
+    "plastic cutlery"
+   ]
+  },
+  {
+   "id": "plastic_film",
+   "name": "Plastic bag or wrapper",
+   "ko": "비닐 봉지·포장재",
+   "q": {
+    "material": "plastic",
+    "film": 1,
+    "metal": 0,
+    "paper": 0,
+    "foam": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a plastic bag",
+    "a plastic shopping bag",
+    "a plastic wrapper",
+    "plastic cling film",
+    "a crumpled plastic film"
+   ]
+  },
+  {
+   "id": "chip_bag",
+   "name": "Snack bag",
+   "ko": "과자 봉지",
+   "q": {
+    "material": "plastic",
+    "film": 1,
+    "metal": 0,
+    "paper": 0,
+    "foam": 0,
+    "power": 0
+   },
+   "prompts": [
+    "a potato chip bag",
+    "a shiny snack wrapper",
+    "a candy bar wrapper"
+   ]
+  },
+  {
+   "id": "six_pack_rings",
+   "name": "Six-pack rings",
+   "ko": "캔 묶음 고리",
+   "q": {
+    "material": "plastic",
+    "film": 0,
+    "metal": 0,
+    "paper": 0,
+    "foam": 0,
+    "power": 0
+   },
+   "prompts": [
+    "plastic six pack rings"
+   ]
+  },
+  {
+   "id": "cigarette_butt",
+   "name": "Cigarette butt",
+   "ko": "담배꽁초",
+   "q": {
+    "material": "other",
+    "metal": 0,
+    "film": 0,
+    "paper": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a cigarette butt",
+    "a used cigarette filter on the ground"
+   ]
+  },
+  {
+   "id": "tissue_napkin",
+   "name": "Used tissue or napkin",
+   "ko": "사용한 휴지·냅킨",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a used paper tissue",
+    "a crumpled paper napkin",
+    "a used paper towel"
+   ]
+  },
+  {
+   "id": "paper_office",
+   "name": "Paper sheet or flyer",
+   "ko": "종이·전단지",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a sheet of printer paper",
+    "a crumpled piece of paper",
+    "a paper flyer",
+    "an envelope"
+   ]
+  },
+  {
+   "id": "magazine_newspaper",
+   "name": "Newspaper or magazine",
+   "ko": "신문·잡지",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a newspaper",
+    "a magazine",
+    "a stack of newspapers"
+   ]
+  },
+  {
+   "id": "paper_bag",
+   "name": "Paper bag",
+   "ko": "종이 봉투",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a brown paper bag",
+    "a paper shopping bag"
+   ]
+  },
+  {
+   "id": "cardboard_box",
+   "name": "Cardboard box",
+   "ko": "골판지 상자",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a corrugated cardboard box",
+    "a flattened cardboard box",
+    "a brown shipping box"
+   ]
+  },
+  {
+   "id": "paperboard_box",
+   "name": "Thin paperboard box",
+   "ko": "얇은 종이 상자",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a cereal box",
+    "a thin cardboard packaging box",
+    "a paperboard carton"
+   ]
+  },
+  {
+   "id": "drink_carton",
+   "name": "Milk or juice carton",
+   "ko": "종이팩(우유·주스)",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 1,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a milk carton",
+    "a juice carton",
+    "a juice box with a straw"
+   ]
+  },
+  {
+   "id": "egg_carton",
+   "name": "Paper egg carton",
+   "ko": "종이 계란판",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a paper egg carton",
+    "a molded pulp egg tray"
+   ]
+  },
+  {
+   "id": "pizza_box",
+   "name": "Pizza box",
+   "ko": "피자 상자",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "cond": "food",
+   "prompts": [
+    "a pizza box",
+    "an open cardboard pizza box"
+   ]
+  },
+  {
+   "id": "paper_takeout",
+   "name": "Paper food box",
+   "ko": "종이 음식 용기",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "cond": "food",
+   "prompts": [
+    "a paper takeout food box",
+    "a paper fries container",
+    "a paper food tray"
+   ]
+  },
+  {
+   "id": "toilet_roll",
+   "name": "Toilet paper tube",
+   "ko": "휴지심",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a toilet paper roll tube",
+    "a cardboard tube"
+   ]
+  },
+  {
+   "id": "food_scraps",
+   "name": "Food scraps",
+   "ko": "음식물",
+   "q": {
+    "material": "food",
+    "hard_scrap": 0,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "food scraps",
+    "fruit and vegetable peels",
+    "leftover food",
+    "a banana peel",
+    "an apple core"
+   ]
+  },
+  {
+   "id": "bones_shells",
+   "name": "Bones, shells or pits",
+   "ko": "뼈·껍데기·씨",
+   "q": {
+    "material": "food",
+    "hard_scrap": 1,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "chicken bones",
+    "clam shells",
+    "a peach pit",
+    "fish bones"
+   ]
+  },
+  {
+   "id": "eggshell",
+   "name": "Eggshells",
+   "ko": "달걀 껍데기",
+   "q": {
+    "material": "food",
+    "hard_scrap": 1,
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "broken eggshells",
+    "cracked egg shells"
+   ]
+  },
+  {
+   "id": "tea_coffee",
+   "name": "Tea bag or coffee grounds",
+   "ko": "티백·커피 찌꺼기",
+   "q": {
+    "material": "food",
+    "hard_scrap": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a used tea bag",
+    "used coffee grounds",
+    "a coffee filter with grounds"
+   ]
+  },
+  {
+   "id": "wooden_chopsticks",
+   "name": "Wooden chopsticks",
+   "ko": "나무젓가락",
+   "q": {
+    "material": "other",
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "wooden chopsticks",
+    "disposable wooden chopsticks",
+    "a wooden stirrer"
+   ]
+  },
+  {
+   "id": "battery",
+   "name": "Battery",
+   "ko": "건전지·배터리",
+   "q": {
+    "material": "other",
+    "power": 1,
+    "metal": 1,
+    "paper": 0,
+    "film": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "an AA battery",
+    "household batteries",
+    "a lithium battery"
+   ],
+   "hazard": true
+  },
+  {
+   "id": "small_electronics",
+   "name": "Small electronics",
+   "ko": "소형 전자제품",
+   "q": {
+    "material": "other",
+    "power": 1,
+    "paper": 0,
+    "film": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a mobile phone",
+    "a charging cable",
+    "wireless earbuds",
+    "an old computer mouse",
+    "a disposable vape"
+   ],
+   "hazard": true
+  },
+  {
+   "id": "light_bulb",
+   "name": "Light bulb or tube",
+   "ko": "형광등·전구",
+   "q": {
+    "material": "glass",
+    "power": 1,
+    "paper": 0,
+    "film": 0,
+    "bottle_jar": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a light bulb",
+    "a fluorescent tube",
+    "an LED bulb"
+   ],
+   "hazard": true
+  },
+  {
+   "id": "clothing",
+   "name": "Clothes or fabric",
+   "ko": "의류·천",
+   "q": {
+    "material": "other",
+    "paper": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "an old t-shirt",
+    "a pile of clothes",
+    "a piece of fabric",
+    "a sock"
+   ]
+  },
+  {
+   "id": "shoes",
+   "name": "Shoes",
+   "ko": "신발",
+   "q": {
+    "material": "other",
+    "paper": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "an old shoe",
+    "a sneaker",
+    "a sandal"
+   ]
+  },
+  {
+   "id": "rope_string",
+   "name": "Rope or string",
+   "ko": "끈·노끈",
+   "q": {
+    "material": "other",
+    "paper": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a piece of rope",
+    "tangled string",
+    "twine"
+   ]
+  },
+  {
+   "id": "gloves",
+   "name": "Rubber or plastic gloves",
+   "ko": "고무·비닐장갑",
+   "q": {
+    "material": "plastic",
+    "metal": 0,
+    "paper": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a disposable plastic glove",
+    "a rubber glove",
+    "a latex glove"
+   ]
+  },
+  {
+   "id": "toothbrush",
+   "name": "Toothbrush",
+   "ko": "칫솔",
+   "q": {
+    "material": "plastic",
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a toothbrush",
+    "an old plastic toothbrush"
+   ]
+  },
+  {
+   "id": "squeeze_tube",
+   "name": "Squeeze tube",
+   "ko": "치약 튜브",
+   "q": {
+    "material": "plastic",
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "an empty toothpaste tube",
+    "a squeezable plastic tube"
+   ]
+  },
+  {
+   "id": "blister_pack",
+   "name": "Blister pack",
+   "ko": "알약 포장(블리스터)",
+   "q": {
+    "material": "other",
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "an empty pill blister pack",
+    "a plastic and foil blister pack"
+   ]
+  },
+  {
+   "id": "receipt",
+   "name": "Receipt",
+   "ko": "영수증",
+   "q": {
+    "material": "paper",
+    "paper": 1,
+    "carton": 0,
+    "metal": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a paper receipt",
+    "a long shopping receipt"
+   ]
+  },
+  {
+   "id": "pen",
+   "name": "Pen or marker",
+   "ko": "볼펜·마커",
+   "q": {
+    "material": "plastic",
+    "metal": 0,
+    "paper": 0,
+    "film": 0,
+    "power": 0,
+    "foam": 0
+   },
+   "prompts": [
+    "a plastic ballpoint pen",
+    "a marker pen"
+   ]
+  }
+ ],
+ "taco_map": {
+  "Clear plastic bottle": "pet_bottle_clear",
+  "Other plastic bottle": "plastic_bottle_other",
+  "Glass bottle": "glass_bottle",
+  "Glass jar": "glass_jar",
+  "Broken glass": "broken_glass",
+  "Glass cup": "glassware_ceramic",
+  "Drink can": "drink_can",
+  "Food Can": "food_can",
+  "Aerosol": "aerosol_can",
+  "Pop tab": "pop_tab",
+  "Metal bottle cap": "metal_cap",
+  "Metal lid": "metal_cap",
+  "Aluminium foil": "aluminium_foil",
+  "Scrap metal": "scrap_metal",
+  "Plastic bottle cap": "plastic_cap",
+  "Plastic lid": "plastic_lid",
+  "Plastic straw": "plastic_straw",
+  "Disposable plastic cup": "plastic_cup",
+  "Other plastic cup": "plastic_cup",
+  "Paper cup": "paper_cup",
+  "Foam cup": "foam_cup",
+  "Foam food container": "foam_food_container",
+  "Styrofoam piece": "styrofoam_block",
+  "Disposable food container": "plastic_food_container",
+  "Spread tub": "plastic_food_container",
+  "Tupperware": "plastic_food_container",
+  "Other plastic container": "plastic_food_container",
+  "Plastic utensils": "plastic_utensils",
+  "Plastic film": "plastic_film",
+  "Other plastic wrapper": "plastic_film",
+  "Single-use carrier bag": "plastic_film",
+  "Garbage bag": "plastic_film",
+  "Polypropylene bag": "plastic_film",
+  "Crisp packet": "chip_bag",
+  "Six pack rings": "six_pack_rings",
+  "Cigarette": "cigarette_butt",
+  "Tissues": "tissue_napkin",
+  "Normal paper": "paper_office",
+  "Wrapping paper": "paper_office",
+  "Magazine paper": "magazine_newspaper",
+  "Paper bag": "paper_bag",
+  "Corrugated carton": "cardboard_box",
+  "Other carton": "paperboard_box",
+  "Drink carton": "drink_carton",
+  "Egg carton": "egg_carton",
+  "Pizza box": "pizza_box",
+  "Meal carton": "paper_takeout",
+  "Toilet tube": "toilet_roll",
+  "Food waste": "food_scraps",
+  "Battery": "battery",
+  "Shoe": "shoes",
+  "Rope & strings": "rope_string",
+  "Plastic glooves": "gloves",
+  "Squeezable tube": "squeeze_tube",
+  "Aluminium blister pack": "blister_pack",
+  "Carded blister pack": "blister_pack"
+ },
+ "hazard_question": "power",
+ "note_hazard": "Batteries and electronics start fires in trucks and sorting plants. If they have at least 5% probability, Rightbin always asks the battery question before answering."
+}

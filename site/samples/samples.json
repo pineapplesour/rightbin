@@ -1,0 +1,65 @@
+[
+ {
+  "file": "water-bottle.jpg",
+  "label": "Clear water bottle",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ },
+ {
+  "file": "chip-bag.jpg",
+  "label": "Snack bag",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ },
+ {
+  "file": "pizza-box.jpg",
+  "label": "Pizza box",
+  "credit": "\"Box @ Speck Pizza @ Marco Polo @ Paris\" by Guilhem Vellut, CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Box_@_Speck_Pizza_@_Marco_Polo_@_Paris_(31002678326).jpg"
+ },
+ {
+  "file": "eggshells.jpg",
+  "label": "Eggshells",
+  "credit": "\"Empty egg shells\" by Personal Creations, CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Empty_egg_shells_(14889022769).jpg"
+ },
+ {
+  "file": "battery.jpg",
+  "label": "Battery",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ },
+ {
+  "file": "can.jpg",
+  "label": "Crushed can",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ },
+ {
+  "file": "foil-tray.jpg",
+  "label": "Foil tray",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ },
+ {
+  "file": "beer-bottle.jpg",
+  "label": "Glass bottle",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ },
+ {
+  "file": "plastic-bag.jpg",
+  "label": "Plastic bag",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ },
+ {
+  "file": "box.jpg",
+  "label": "Cardboard box",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ },
+ {
+  "file": "chicken-bones.jpg",
+  "label": "Chicken bones",
+  "credit": "\"Fried chicken bones\" by Shane Adams, CC BY 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fried_chicken_bones.jpg"
+ },
+ {
+  "file": "toothpaste.jpg",
+  "label": "Toothpaste tube",
+  "credit": "TrashNet, Gary Thung and Mindy Yang (MIT license)"
+ }
+]

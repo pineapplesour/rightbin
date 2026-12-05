@@ -1,0 +1,134 @@
+{
+ "n_test": 433,
+ "n_test_images": 254,
+ "n_train": 1120,
+ "headline": [
+  {
+   "n": "22.2% → 3.7%",
+   "l": "San Francisco: items sent to the wrong recycling/compost stream, top guess vs Rightbin"
+  },
+  {
+   "n": "27.5% → 3.0%",
+   "l": "Seoul (13 bins): same measure"
+  },
+  {
+   "n": "1.7 / 0.9",
+   "l": "Questions per item on average (Seoul / San Francisco)"
+  }
+ ],
+ "tables": [
+  {
+   "title": "San Francisco",
+   "rows": [
+    {
+     "head": "zeroshot",
+     "pack": "sf",
+     "policy": "argmax (no questions)",
+     "n": 433,
+     "accuracy": 0.648960739030023,
+     "contamination": 0.30484988452655887,
+     "missed_recyclables": 0.10150375939849623,
+     "questions_per_item": 0,
+     "fallback_rate": 0,
+     "label": "Zero-shot CLIP, top guess"
+    },
+    {
+     "head": "trained",
+     "pack": "sf",
+     "policy": "argmax (no questions)",
+     "n": 433,
+     "accuracy": 0.7344110854503464,
+     "contamination": 0.22170900692840648,
+     "missed_recyclables": 0.09774436090225563,
+     "questions_per_item": 0,
+     "fallback_rate": 0,
+     "label": "Shipped head, top guess (no questions)"
+    },
+    {
+     "head": "trained",
+     "pack": "sf",
+     "policy": "ask+cond (tau=0.8, <=3 q)",
+     "n": 433,
+     "accuracy": 0.8683602771362586,
+     "contamination": 0.03695150115473441,
+     "missed_recyclables": 0.16541353383458646,
+     "questions_per_item": 0.8614318706697459,
+     "fallback_rate": 0.14318706697459585,
+     "label": "Rightbin (fine-tuned + questions)"
+    }
+   ]
+  },
+  {
+   "title": "Seoul (Korea national rules)",
+   "rows": [
+    {
+     "head": "zeroshot",
+     "pack": "seoul",
+     "policy": "argmax (no questions)",
+     "n": 433,
+     "accuracy": 0.4341801385681293,
+     "contamination": 0.2517321016166282,
+     "missed_recyclables": 0.6861538461538461,
+     "questions_per_item": 0,
+     "fallback_rate": 0,
+     "label": "Zero-shot CLIP, top guess"
+    },
+    {
+     "head": "trained",
+     "pack": "seoul",
+     "policy": "argmax (no questions)",
+     "n": 433,
+     "accuracy": 0.5565819861431871,
+     "contamination": 0.2748267898383372,
+     "missed_recyclables": 0.46153846153846156,
+     "questions_per_item": 0,
+     "fallback_rate": 0,
+     "label": "Shipped head, top guess (no questions)"
+    },
+    {
+     "head": "trained",
+     "pack": "seoul",
+     "policy": "ask+cond (tau=0.8, <=3 q)",
+     "n": 433,
+     "accuracy": 0.8013856812933026,
+     "contamination": 0.03002309468822171,
+     "missed_recyclables": 0.23384615384615384,
+     "questions_per_item": 1.6789838337182448,
+     "fallback_rate": 0.279445727482679,
+     "label": "Rightbin (fine-tuned + questions)"
+    }
+   ]
+  }
+ ],
+ "material": {
+  "trashnet": {
+   "zeroshot": {
+    "n": 2390,
+    "accuracy": 0.7686192468619247
+   },
+   "trained": {
+    "n": 2390,
+    "accuracy": 0.8096234309623431
+   }
+  },
+  "realwaste": {
+   "zeroshot": {
+    "n": 4257,
+    "accuracy": 0.5160911439981207
+   },
+   "trained": {
+    "n": 4257,
+    "accuracy": 0.5628376791167489
+   }
+  }
+ },
+ "noise": 0,
+ "note": "Item recognition on the same crops: 32.6% top-1 zero-shot, 54.0% with the shipped head (fine-tuned, blended with zero-shot; 55 items). Litter photos are harder than a hand-held item: crushed, dirty and on the ground. Reproduce with ml/ and eval/run_eval.mjs.",
+ "limits": [
+  "The question answers come from a simulated, truthful user. With 10% of answers flipped at random, Rightbin still cuts contamination, but less (see eval/results.md).",
+  "TACO crops are litter on the ground, not items held up to a phone. We have not yet run a study with people at real bins.",
+  "The \"when in doubt\" fallback keeps recycling clean but sends some recyclables to landfill. The 80% threshold sets that trade-off and can be changed.",
+  "Some rules are our reading of a general rule because the source does not name the item. They are marked \"our reading\" with the reason.",
+  "Korean rules come from the national guideline; individual Seoul districts can add their own details (for example collection days)."
+ ]
+}

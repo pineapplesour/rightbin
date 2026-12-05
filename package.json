@@ -1,0 +1,1 @@
+{"type":"module","scripts":{"test":"node --test test/engine.test.mjs","eval":"node eval/run_eval.mjs"}}
