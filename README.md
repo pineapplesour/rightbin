@@ -7,7 +7,7 @@ Rightbin is a web app (installable, works offline) that looks at one item throug
 Everything runs on the device: a CLIP image encoder in WebAssembly, a small item head, a city rule pack (JSON) and a decision engine. No photo leaves the phone and there is no server.
 
 - Live app: https://rightbin.pages.dev
-- Demo video: {{VIDEO_URL}}
+- Demo video: https://youtu.be/Xm5sUGDLEWg
 - Track: Arbiter Hacks V1, Theme track (Rethinking Waste)
 
 ## The waste problem we target

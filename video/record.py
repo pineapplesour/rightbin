@@ -6,10 +6,10 @@ usage: python video/record.py BASE_URL OUT_DIR
   3. ffmpeg lays the narration under the screen recording -> OUT_DIR/demo.mp4 (+ demo.srt)
 Captions are drawn by the page itself (bottom bar), so the video and the .srt say the same thing.
 """
-import sys, os, json, time, subprocess, re
+import sys, os, json, time, subprocess, re, base64
 from playwright.sync_api import sync_playwright
 
-BASE, OUT = sys.argv[1].rstrip("/") + "/", sys.argv[2]
+BASE, OUT = sys.argv[1].rstrip("/") + "/", os.path.abspath(sys.argv[2])
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, "..", "site")
 os.makedirs(OUT, exist_ok=True)
@@ -50,6 +50,12 @@ OVERLAY = """
 })()"""
 
 srt, t0 = [], None
+PUMP = [None]
+
+
+def nap(sec=0.05):
+    if PUMP[0]: PUMP[0].wait_for_timeout(int(sec * 1000))
+    else: time.sleep(sec)
 items = json.load(open(os.path.join(SITE, "data", "items.json")))
 QTEXT = {q["text"]: qid for qid, q in items["questions"].items()}
 
@@ -96,7 +102,7 @@ def scene(pg, sid, actions):
     tick()
     actions(tick)
     while now() < start + s["dur"] + 0.5:
-        tick(); time.sleep(0.05)
+        tick(); nap()
     for k, (t, p) in enumerate(marks):
         end = marks[k + 1][0] if k + 1 < len(marks) else start + s["dur"] + 0.3
         srt.append((t, end, p))
@@ -109,7 +115,7 @@ def move(pg, sel, tick=None):
     t = time.time()
     while time.time() - t < 0.65:
         if tick: tick()
-        time.sleep(0.05)
+        nap(0.05)
 
 
 def click(pg, sel, tick=None, pause=0.5):
@@ -123,14 +129,14 @@ def wait(sec, tick=None):
     t = time.time()
     while time.time() - t < sec:
         if tick: tick()
-        time.sleep(0.05)
+        nap(0.05)
 
 
 def wait_for(pg, js, tick, timeout=60):
     t = time.time()
     while time.time() - t < timeout:
         if pg.evaluate(js): return True
-        tick(); time.sleep(0.1)
+        tick(); nap(0.1)
     raise RuntimeError("timeout: " + js)
 
 
@@ -160,11 +166,26 @@ TITLE = """<html><body style="margin:0;height:100vh;display:flex;align-items:cen
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME, args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", f"--use-file-for-fake-video-capture={cam}"])
-    ctx = b.new_context(viewport={"width": W, "height": H}, record_video_dir=OUT, record_video_size={"width": W, "height": H}, permissions=["camera"])
+    ctx = b.new_context(viewport={"width": W, "height": H}, permissions=["camera"])
     # warm the model cache before the clock starts (separate page with its own, discarded, video)
     warm = ctx.new_page(); warm.goto(BASE + "?city=sf#scan"); warm.wait_for_function("() => document.querySelector('#model-status .chip')", timeout=300000)
-    warm_video = warm.video.path(); warm.close()
+    warm.close()
     pg = ctx.new_page()
+    PUMP[0] = pg
+    # screen capture with real (wall-clock) frame timestamps, so narration and picture stay in sync even under load
+    fdir = os.path.join(OUT, "frames"); os.makedirs(fdir, exist_ok=True)
+    for f in os.listdir(fdir): os.remove(os.path.join(fdir, f))
+    frames = []
+    cdp = ctx.new_cdp_session(pg)
+
+    def on_frame(ev):
+        fn = os.path.join(fdir, f"{len(frames):05d}.jpg")
+        with open(fn, "wb") as fh: fh.write(base64.b64decode(ev["data"]))
+        frames.append((ev["metadata"]["timestamp"], fn))
+        try: cdp.send("Page.screencastFrameAck", {"sessionId": ev["sessionId"]})
+        except Exception: pass
+    cdp.on("Page.screencastFrame", on_frame)
+    cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 92, "maxWidth": W, "maxHeight": H, "everyNthFrame": 1})
     t0 = time.time()
     pg.set_default_timeout(120000)
     pg.on("dialog", lambda d: d.accept())
@@ -241,10 +262,23 @@ with sync_playwright() as p:
     def close(tick):
         pg.set_content(TITLE % (icon, 56, "Which bin, under your city's rules,<br>before it contaminates the load.", "rightbin.pages.dev · works offline · no account · photos stay on your phone · github.com/pineapplesour/rightbin"))
     scene(pg, "close", close)
-    wait(0.5)
-    vid = pg.video.path()
+    wait(1.0)
+    t_end = time.time()
+    cdp.send("Page.stopScreencast")
     ctx.close(); b.close()
-    os.remove(warm_video)
+    # concat list: each frame lasts until the next one (wall clock), starting at t0
+    keep = [f for f in frames if f[0] >= t0]
+    before = [f for f in frames if f[0] < t0]
+    if before: keep = [(t0, before[-1][1])] + keep
+    with open(os.path.join(OUT, "frames.txt"), "w") as fh:
+        for k, (ts_, fn) in enumerate(keep):
+            nxt = keep[k + 1][0] if k + 1 < len(keep) else t_end
+            fh.write(f"file '{fn}'\nduration {max(nxt - ts_, 0.001):.4f}\n")
+        fh.write(f"file '{keep[-1][1]}'\n")
+    vid = os.path.join(OUT, "screen.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(OUT, "frames.txt"), "-vf", f"scale={W}:{H},fps=30",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", vid], check=True)
+    print("frames", len(keep), "screen", round(t_end - t0, 1), "s")
 
 # 3. mux narration under the recording
 def ts(t):
@@ -260,7 +294,7 @@ for k, s in enumerate(scenes):
     fl.append(f"[{k + 1}:a]adelay={int(s['start'] * 1000)}:all=1[a{k}]")
 mix = "".join(f"[a{k}]" for k in range(len(scenes))) + f"amix=inputs={len(scenes)}:normalize=0,loudnorm=I=-16:TP=-1.5[a]"
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex", ";".join(fl) + ";" + mix, "-map", "0:v", "-map", "[a]",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k", "-shortest",
+                "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "160k",
                 os.path.join(OUT, "demo.mp4")], check=True)
 json.dump([{k: s[k] for k in ("id", "say", "start", "dur")} for s in scenes], open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
 print("done", os.path.join(OUT, "demo.mp4"), round(now(), 1), "s")
