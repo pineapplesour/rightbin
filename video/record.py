@@ -178,6 +178,7 @@ with sync_playwright() as p:
 
     def camera(tick):
         click(pg, "#btn-camera", tick, pause=1.5)
+        pg.wait_for_function("() => document.querySelector('#video').videoWidth > 0", timeout=60000)
         click(pg, "#btn-shoot", tick)
         answer_truthfully(pg, {"material": "Plastic", "clear_drink": "Yes", "power": "No", "film": "No"}, tick)
     scene(pg, "camera", camera)

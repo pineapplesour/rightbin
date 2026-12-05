@@ -92,7 +92,7 @@ function bindUI() {
 async function openCamera() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
-    const v = $('#video'); v.srcObject = stream; v.hidden = false; await v.play();
+    const v = $('#video'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {});
     $('#still').hidden = true; $('#viewer-empty').hidden = true;
     $('#btn-camera').hidden = true; $('#btn-shoot').hidden = false;
   } catch (e) { toast('Camera not available. Upload a photo or try a sample.'); }
@@ -100,7 +100,7 @@ async function openCamera() {
 
 async function shoot() {
   const v = $('#video');
-  if (!v.videoWidth) return;
+  if (!v.videoWidth) { toast('Camera is starting, try again in a second.'); return; }
   await classify(v, v.videoWidth, v.videoHeight, 'camera');
 }
 

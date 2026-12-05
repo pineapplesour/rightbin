@@ -1,5 +1,5 @@
 // Offline app shell. The model parts are cached separately by js/model.js (Cache Storage "rightbin-model-v1").
-const C = 'rightbin-shell-v2';
+const C = 'rightbin-shell-v3';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/engine.js', 'js/model.js', 'data/items.json', 'data/head.json', 'data/eval.json',
   'packs/sf.json', 'packs/seoul.json', 'model/manifest.json', 'vendor/ort/ort.wasm.min.mjs', 'vendor/ort/ort-wasm-simd-threaded.mjs', 'vendor/ort/ort-wasm-simd-threaded.wasm', 'img/icon.svg'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(C).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
