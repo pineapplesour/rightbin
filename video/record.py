@@ -267,17 +267,17 @@ with sync_playwright() as p:
     t_end = time.time()
     cdp.send("Page.stopScreencast")
     ctx.close(); b.close()
-    # concat list: each frame lasts until the next one (wall clock), starting at t0
-    keep = [f for f in frames if f[0] >= t0]
-    before = [f for f in frames if f[0] < t0]
-    if before: keep = [(t0, before[-1][1])] + keep
-    with open(os.path.join(OUT, "frames.txt"), "w") as fh:
-        for k, (ts_, fn) in enumerate(keep):
-            nxt = keep[k + 1][0] if k + 1 < len(keep) else t_end
-            fh.write(f"file '{fn}'\nduration {max(nxt - ts_, 0.001):.4f}\n")
-        fh.write(f"file '{keep[-1][1]}'\n")
+    # constant 30 fps: output frame k (time t0 + k/30) shows the newest captured frame at or before that time
+    keep = sorted(frames)
+    seq = os.path.join(OUT, "seq"); os.makedirs(seq, exist_ok=True)
+    for f in os.listdir(seq): os.remove(os.path.join(seq, f))
+    j, nout = 0, int((t_end - t0) * 30)
+    for k in range(nout):
+        t = t0 + k / 30
+        while j + 1 < len(keep) and keep[j + 1][0] <= t: j += 1
+        os.symlink(keep[j][1], os.path.join(seq, f"{k:06d}.jpg"))
     vid = os.path.join(OUT, "screen.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(OUT, "frames.txt"), "-vf", f"scale={W}:{H},fps=30",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", os.path.join(seq, "%06d.jpg"), "-vf", f"scale={W}:{H}",
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", vid], check=True)
     print("frames", len(keep), "screen", round(t_end - t0, 1), "s")
 
