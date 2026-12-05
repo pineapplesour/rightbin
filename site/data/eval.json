@@ -47,6 +47,18 @@
     {
      "head": "trained",
      "pack": "sf",
+     "policy": "fallback only (tau=0.8, 0 q)",
+     "n": 433,
+     "accuracy": 0.6928406466512702,
+     "contamination": 0.020785219399538105,
+     "missed_recyclables": 0.462406015037594,
+     "questions_per_item": 0,
+     "fallback_rate": 0.6235565819861432,
+     "label": "Shipped head + when-in-doubt fallback, no questions"
+    },
+    {
+     "head": "trained",
+     "pack": "sf",
      "policy": "ask+cond (tau=0.8, <=3 q)",
      "n": 433,
      "accuracy": 0.8683602771362586,
@@ -84,6 +96,18 @@
      "questions_per_item": 0,
      "fallback_rate": 0,
      "label": "Shipped head, top guess (no questions)"
+    },
+    {
+     "head": "trained",
+     "pack": "seoul",
+     "policy": "fallback only (tau=0.8, 0 q)",
+     "n": 433,
+     "accuracy": 0.3787528868360277,
+     "contamination": 0.004618937644341801,
+     "missed_recyclables": 0.8246153846153846,
+     "questions_per_item": 0,
+     "fallback_rate": 0.836027713625866,
+     "label": "Shipped head + when-in-doubt fallback, no questions"
     },
     {
      "head": "trained",

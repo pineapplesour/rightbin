@@ -17,6 +17,17 @@
   {
    "head": "zeroshot",
    "pack": "sf",
+   "policy": "fallback only (tau=0.8, 0 q)",
+   "n": 433,
+   "accuracy": 0.6120092378752887,
+   "contamination": 0.011547344110854504,
+   "missed_recyclables": 0.6090225563909775,
+   "questions_per_item": 0,
+   "fallback_rate": 0.74364896073903
+  },
+  {
+   "head": "zeroshot",
+   "pack": "sf",
    "policy": "ask (tau=0.7, <=3 q)",
    "n": 433,
    "accuracy": 0.8013856812933026,
@@ -68,6 +79,17 @@
    "missed_recyclables": 0.6861538461538461,
    "questions_per_item": 0,
    "fallback_rate": 0
+  },
+  {
+   "head": "zeroshot",
+   "pack": "seoul",
+   "policy": "fallback only (tau=0.8, 0 q)",
+   "n": 433,
+   "accuracy": 0.302540415704388,
+   "contamination": 0.004618937644341801,
+   "missed_recyclables": 0.9292307692307692,
+   "questions_per_item": 0,
+   "fallback_rate": 0.9260969976905312
   },
   {
    "head": "zeroshot",
@@ -127,6 +149,17 @@
   {
    "head": "trained",
    "pack": "sf",
+   "policy": "fallback only (tau=0.8, 0 q)",
+   "n": 433,
+   "accuracy": 0.6928406466512702,
+   "contamination": 0.020785219399538105,
+   "missed_recyclables": 0.462406015037594,
+   "questions_per_item": 0,
+   "fallback_rate": 0.6235565819861432
+  },
+  {
+   "head": "trained",
+   "pack": "sf",
    "policy": "ask (tau=0.7, <=3 q)",
    "n": 433,
    "accuracy": 0.8290993071593533,
@@ -178,6 +211,17 @@
    "missed_recyclables": 0.46153846153846156,
    "questions_per_item": 0,
    "fallback_rate": 0
+  },
+  {
+   "head": "trained",
+   "pack": "seoul",
+   "policy": "fallback only (tau=0.8, 0 q)",
+   "n": 433,
+   "accuracy": 0.3787528868360277,
+   "contamination": 0.004618937644341801,
+   "missed_recyclables": 0.8246153846153846,
+   "questions_per_item": 0,
+   "fallback_rate": 0.836027713625866
   },
   {
    "head": "trained",

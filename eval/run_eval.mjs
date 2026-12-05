@@ -76,6 +76,7 @@ function evaluate(headName, packId, policy) {
 const HZ = items.hazard_question;
 const policies = [
   { name: 'argmax (no questions)', argmax: true },
+  { name: 'fallback only (tau=0.8, 0 q)', tau: 0.8, maxQ: 0 },
   { name: 'ask (tau=0.7, <=3 q)', tau: 0.7, maxQ: 3, hazardQuestion: HZ },
   { name: 'ask (tau=0.8, <=3 q)', tau: 0.8, maxQ: 3, hazardQuestion: HZ },
   { name: 'ask (tau=0.9, <=3 q)', tau: 0.9, maxQ: 3, hazardQuestion: HZ },
@@ -122,11 +123,11 @@ void matOf;
 if (siteOut) {
   const tr = J(path.join(dataDir, 'train_report.json'));
   const find = (h, p, pol) => rows.find((r) => r.head === h && r.pack === p && r.policy === pol);
-  const A = 'argmax (no questions)', Q = 'ask+cond (tau=0.8, <=3 q)';
+  const A = 'argmax (no questions)', F = 'fallback only (tau=0.8, 0 q)', Q = 'ask+cond (tau=0.8, <=3 q)';
   const lab = (r, l) => ({ ...r, label: l });
   const tables = ['sf', 'seoul'].map((pk) => ({
     title: packs[pk].name,
-    rows: [lab(find('zeroshot', pk, A), 'Zero-shot CLIP, top guess'), lab(find('trained', pk, A), 'Shipped head, top guess (no questions)'), lab(find('trained', pk, Q), 'Rightbin (fine-tuned + questions)')],
+    rows: [lab(find('zeroshot', pk, A), 'Zero-shot CLIP, top guess'), lab(find('trained', pk, A), 'Shipped head, top guess (no questions)'), lab(find('trained', pk, F), 'Shipped head + when-in-doubt fallback, no questions'), lab(find('trained', pk, Q), 'Rightbin (fine-tuned + questions)')],
   }));
   const s0 = find('trained', 'seoul', A), s1 = find('trained', 'seoul', Q), f0 = find('trained', 'sf', A), f1 = find('trained', 'sf', Q);
   const out = {

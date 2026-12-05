@@ -163,3 +163,6 @@ main { padding: 28px 20px 40px; }
   .signbar { display: none; }
 }
 @media (max-width: 380px) { .tabs a { padding: 7px 5px; font-size: 13.5px; } }
+.wt { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; margin-right: 6px; color: var(--g500); font-size: 13px; }
+.wt input { width: 68px; height: 34px; border: 1px solid var(--g200); border-radius: 10px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--g900); background: #fff; text-align: right; }
+.wt input:focus { outline: 2px solid var(--b500); outline-offset: 0; border-color: transparent; }

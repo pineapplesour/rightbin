@@ -310,7 +310,9 @@ function auditStats(a) {
   const n = a.entries.length, c = a.entries.filter((e) => e.contaminant).length;
   const by = {}, binOfItem = {};
   a.entries.filter((e) => e.contaminant).forEach((e) => { by[e.item] = (by[e.item] || 0) + 1; binOfItem[e.item] = e.bin; });
-  return { n, c, rate: n ? c / n : 0, top: Object.entries(by).sort((x, y) => y[1] - x[1]), binOfItem };
+  // optional weights (grams): contamination by weight over the items that were weighed, comparable to industry audits
+  const w = a.entries.filter((e) => e.g > 0), wt = w.reduce((s, e) => s + e.g, 0), wc = w.filter((e) => e.contaminant).reduce((s, e) => s + e.g, 0);
+  return { n, c, rate: n ? c / n : 0, top: Object.entries(by).sort((x, y) => y[1] - x[1]), binOfItem, wn: w.length, wt, wrate: wt ? wc / wt : null };
 }
 
 function renderAuditBanner() {
@@ -344,16 +346,18 @@ function renderAudit() {
     cur.innerHTML = `
       <div class="row between"><h2>${esc(a.name)}</h2><span class="chip" style="background:${binOf(a.bin).color};color:#fff">${esc(binOf(a.bin).label)}</span></div>
       <div class="kpi"><div><div class="n">${st.n}</div><div class="l">items checked</div></div><div><div class="n">${st.c}</div><div class="l">in the wrong bin</div></div><div><div class="n">${pct(st.rate)}</div><div class="l">contamination</div></div></div>
+      <p class="note">${st.wrate !== null ? `By weight: <b>${pct(st.wrate)}</b> contamination over ${Math.round(st.wt)} g weighed (${st.wn} of ${st.n} items).` : 'Optional: type weights in grams in the log to also get contamination by weight, the unit most hauler audits use.'}</p>
       <div class="row gap wrap-row"><a class="btn primary small" href="#scan">Check next item with camera</a><button class="btn secondary small" id="a-add">Add by hand</button><button class="btn ghost small" id="a-finish">Finish audit</button></div>
       <h3 class="mini">Top contaminants</h3>
       <div class="list">${st.top.length ? st.top.slice(0, 5).map(([id, k]) => { const b = binOf(st.binOfItem[id]); return `<div class="li"><div class="dot" style="background:${b.color}">${k}</div><div class="t"><b>${esc(S.byId[id].name)}</b><span>belongs in ${esc(b.label)}</span></div></div>`; }).join('') : '<p class="muted">None yet.</p>'}</div>
       <h3 class="mini">Log</h3>
-      <div class="list">${a.entries.slice().reverse().slice(0, 30).map((e, i) => `<div class="li"><div class="dot" style="background:${e.contaminant ? 'var(--red)' : 'var(--green)'}">${e.contaminant ? '✕' : '✓'}</div><div class="t"><b>${esc(S.byId[e.item].name)}</b><span>${e.contaminant ? 'belongs in ' + esc(binOf(e.bin).label) : 'right bin'} · ${e.via}${e.unsure ? ' · app was unsure' : ''}</span></div><button class="icon-btn" data-del="${a.entries.length - 1 - i}" aria-label="Remove">✕</button></div>`).join('')}</div>`;
+      <div class="list">${a.entries.slice().reverse().slice(0, 30).map((e, i) => `<div class="li"><div class="dot" style="background:${e.contaminant ? 'var(--red)' : 'var(--green)'}">${e.contaminant ? '✕' : '✓'}</div><div class="t"><b>${esc(S.byId[e.item].name)}</b><span>${e.contaminant ? 'belongs in ' + esc(binOf(e.bin).label) : 'right bin'} · ${e.via}${e.unsure ? ' · app was unsure' : ''}</span></div><label class="wt"><input type="number" min="0" step="1" inputmode="decimal" placeholder="" value="${e.g > 0 ? e.g : ''}" data-wt="${a.entries.length - 1 - i}" aria-label="Weight in grams"><span>g</span></label><button class="icon-btn" data-del="${a.entries.length - 1 - i}" aria-label="Remove">✕</button></div>`).join('')}</div>`;
     $('#a-add').addEventListener('click', () => openSheet((id) => { closeSheet(); logItem(id, 'hand'); renderAudit(); }, 'Add an item you found'));
     $('#a-finish').addEventListener('click', () => {
       if (!a.entries.length) { S.audit = null; saveAudit(); renderAudit(); return; }
       a.finished = new Date().toISOString(); S.audits.push(a); S.audit = null; saveAudit(); renderAudit(); toast('Audit saved');
     });
+    cur.querySelectorAll('[data-wt]').forEach((inp) => inp.addEventListener('change', () => { const v = parseFloat(inp.value); a.entries[+inp.dataset.wt].g = v > 0 ? v : undefined; saveAudit(); renderAudit(); }));
     cur.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => { a.entries.splice(+b.dataset.del, 1); saveAudit(); renderAudit(); }));
   }
   renderHistory();
@@ -367,18 +371,18 @@ function renderHistory() {
     const st = auditStats(a);
     const prev = list.slice(0, i).reverse().find((x) => x.name === a.name && x.bin === a.bin);
     const d = prev ? st.rate - auditStats(prev).rate : null;
-    return `<tr><td>${esc(a.started.slice(0, 10))}</td><td>${esc(a.name)}<br><span class="muted">${esc(binOf(a.bin).label)}</span></td><td>${st.n}</td><td><b>${pct(st.rate)}</b></td><td>${d === null ? '-' : `<span class="${d <= 0 ? 'delta-good' : 'delta-bad'}">${d <= 0 ? '' : '+'}${(100 * d).toFixed(0)} pts</span>`}</td><td><button class="btn ghost small" data-sign="${S.audits.indexOf(a)}">Make sign</button></td></tr>`;
+    return `<tr><td>${esc(a.started.slice(0, 10))}</td><td>${esc(a.name)}<br><span class="muted">${esc(binOf(a.bin).label)}</span></td><td>${st.n}</td><td><b>${pct(st.rate)}</b>${st.wrate !== null ? `<br><span class="muted">${pct(st.wrate)} by wt</span>` : ''}</td><td>${d === null ? '-' : `<span class="${d <= 0 ? 'delta-good' : 'delta-bad'}">${d <= 0 ? '' : '+'}${(100 * d).toFixed(0)} pts</span>`}</td><td><button class="btn ghost small" data-sign="${S.audits.indexOf(a)}">Make sign</button></td></tr>`;
   }).join('');
   h.innerHTML = `<div class="row between"><h2>Results over time</h2><button class="btn secondary small" id="a-csv">Export CSV</button></div>
     <table class="hist"><thead><tr><th>Date</th><th>Bin</th><th>Items</th><th>Contam.</th><th>Change</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    <p class="note">Contamination = share of checked items that belong in a different bin, under the selected city's rules.</p>`;
+    <p class="note">Contamination = share of checked items that belong in a different bin, under the selected city's rules. "By wt" uses the items you weighed.</p>`;
   $('#a-csv').addEventListener('click', exportCsv);
   h.querySelectorAll('[data-sign]').forEach((b) => b.addEventListener('click', () => makeSign(S.audits[+b.dataset.sign])));
 }
 
 function exportCsv() {
-  const lines = [['audit_id', 'place', 'city', 'audited_bin', 'started', 'item', 'item_name', 'belongs_in', 'contaminant', 'via', 'app_unsure', 'logged_at']];
-  for (const a of S.audits) for (const e of a.entries) lines.push([a.id, a.name, a.pack, a.bin, a.started, e.item, S.byId[e.item].name, e.bin, e.contaminant, e.via, e.unsure, e.t]);
+  const lines = [['audit_id', 'place', 'city', 'audited_bin', 'started', 'item', 'item_name', 'belongs_in', 'contaminant', 'weight_g', 'via', 'app_unsure', 'logged_at']];
+  for (const a of S.audits) for (const e of a.entries) lines.push([a.id, a.name, a.pack, a.bin, a.started, e.item, S.byId[e.item].name, e.bin, e.contaminant, e.g > 0 ? e.g : '', e.via, e.unsure, e.t]);
   download('rightbin-audits.csv', lines.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
 }
 

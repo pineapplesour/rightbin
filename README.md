@@ -17,24 +17,26 @@ Wrong items in the recycling cart ("contamination") spoil bales and get landfill
 Rightbin attacks the two ends of that problem:
 
 1. **At the moment of disposal**: item-level, city-specific answers, with questions for what a camera cannot see (grease, "is it a clear drink bottle", "does it have a battery").
-2. **Measurement**: a bin audit mode that turns a sample of a bin into a contamination rate, a list of the top wrong items, a before/after comparison and a printable sign that targets those items.
+2. **Measurement**: a bin audit mode that turns a sample of a bin into a contamination rate (by count, and by weight when items are weighed), a list of the top wrong items, a before/after comparison, CSV export and a printable sign that targets those items.
 
 **How we measure whether it works.** Offline, on held-out photos of real litter, we measure the share of items (by count) Rightbin would send into a recycling or compost stream they do not belong in, and the share of recyclables it fails to send to recycling (results below). In the field, the measure is the audit mode itself: the contamination rate of the same bin before and after Rightbin and its targeted sign are introduced.
 
 ## Results (held-out, reproducible)
 
-| City | Method | Right bin | Sent into the wrong recycling/compost stream | Recyclables missed | Questions per item |
+433 crops of real litter from 254 held-out TACO photos. "Contaminating" = items (by count, not weight) sent into a recycling or compost stream they do not belong in.
+
+| City | Policy | Right bin | Contaminating | Recyclables missed | Questions / item |
 |---|---|---|---|---|---|
-| San Francisco | Zero-shot CLIP, top guess | 64.9% | 30.5% | 10.2% | 0.00 |
-| San Francisco | Shipped head, top guess | 73.4% | 22.2% | 9.8% | 0.00 |
-| San Francisco | **Rightbin** (head + questions + when-in-doubt) | 86.8% | 3.7% | 16.5% | 0.86 |
-| Seoul | Zero-shot CLIP, top guess | 43.4% | 25.2% | 68.6% | 0.00 |
-| Seoul | Shipped head, top guess | 55.7% | 27.5% | 46.2% | 0.00 |
-| Seoul | **Rightbin** (head + questions + when-in-doubt) | 80.1% | 3.0% | 23.4% | 1.68 |
+| San Francisco | Top guess | 73.4% | 22.2% | 9.8% | 0.00 |
+| San Francisco | Top guess + when-in-doubt fallback, no questions | 69.3% | 2.1% | 46.2% | 0.00 |
+| San Francisco | **Rightbin**: + questions | 86.8% | 3.7% | 16.5% | 0.86 |
+| Seoul | Top guess | 55.7% | 27.5% | 46.2% | 0.00 |
+| Seoul | Top guess + when-in-doubt fallback, no questions | 37.9% | 0.5% | 82.5% | 0.00 |
+| Seoul | **Rightbin**: + questions | 80.1% | 3.0% | 23.4% | 1.68 |
 
-433 held-out crops of real litter from 254 TACO photos, split by photo. Contamination is by item count, not weight.
+**Read it in two steps.** Refusing to guess (the "when in doubt" fallback) is what keeps recycling clean, but on its own it sends most items to the fallback bin and loses most recyclables. The questions are what make that affordable: Rightbin puts **86.8% (SF) and 80.1% (Seoul)** of items in the right bin, up from 73.4% and 55.7% for the model's top guess, while contamination stays at 3-4% instead of 22-28%. The remaining cost is visible too: in San Francisco, recyclables missed rise from 9.8% to 16.5%.
 
-**What the numbers do and do not show.** Question answers come from a simulated user who answers from the item's attributes, which is optimistic. We bracket it: with 10% / 20% of answers wrong, Rightbin gets SF 83.1% / 80.4% right bin and 5.8% / 6.9% contaminating, Seoul 71.6% / 68.8% and 6.2% / 9.9%. With a user who answers "not sure" to everything, contamination stays at 2.1% (SF) / 0.5% (Seoul), because the fallback refuses to guess into recycling, but most items then fall back and recyclables are lost (SF 46%, Seoul 83% missed). So the fallback is what keeps recycling clean, and the questions are what recover the recyclables. The trade-off is visible even with truthful answers: in San Francisco, recyclables missed rise from 9.8% (top guess) to 16.5%; in Seoul they fall from 46.2% to 23.4%. Full tables, item top-1 and a material check on TrashNet and RealWaste: [eval/results.md](eval/results.md).
+**What the numbers do and do not show.** Question answers come from a simulated user who answers from the item's attributes, which is optimistic. With 10% / 20% of answers wrong, Rightbin still gets SF 83.1% / 80.4% right and 5.8% / 6.9% contaminating, Seoul 71.6% / 68.8% and 6.2% / 9.9%. Ground truth is our own cited rule packs. We have not yet run a study with people at real bins. Full tables, item top-1 (54.0% over 55 items) and a material check on TrashNet and RealWaste: [eval/results.md](eval/results.md).
 
 ## How it works
 
@@ -86,7 +88,8 @@ Deploy: `site/` is a static site (Cloudflare Pages; `_headers` enables cross-ori
 python ml/build_text.py MODEL_DIR EMB/text.npz        # text prompts -> item vectors
 python ml/embed_images.py DATA MODEL_DIR EMB          # image crops -> vectors (same preprocessing as the browser)
 python ml/train_head.py EMB site/data EVALSET         # head + held-out export
-node eval/run_eval.mjs EVALSET eval/results.json --site
+node eval/run_eval.mjs EVALSET eval/results.json --site   # + --noise=0.1 / --noise=0.2 / --unsure variants
+python eval/make_results_md.py
 python e2e/smoke.py http://localhost:8897/            # browser end-to-end test
 ```
 
@@ -104,7 +107,7 @@ No accounts, no uploads, no analytics. Photos are processed in memory. Correctio
 
 ## What's next
 
-1. A field pilot in a Yonsei University dormitory kitchen: audit the recycling and general bins for two weeks, introduce Rightbin plus the generated sign, audit again.
+1. A field pilot in two Yonsei University dormitory kitchens: two weeks of baseline audits of the recycling bin (at least 100 items a week, weighed), then two weeks with Rightbin and the generated sign. Success = contamination by weight down at least 30% (relative) with the share of recyclables found in the general bin not going up. Before that, a small study with people answering the app's questions on real items, to replace the simulated user.
 2. More packs written with the people who run the programs (haulers, district offices), (the pack validator already runs in CI on every push: `test/engine.test.mjs`).
 3. Multi-item photos (a whole bin top) with an open-vocabulary detector, to speed up audits.
 

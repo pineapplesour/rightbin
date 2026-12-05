@@ -111,21 +111,26 @@ with sync_playwright() as p:
                 pg.click("#btn-log"); time.sleep(0.3)
                 if pg.is_visible("#sheet"): pg.fill("#sheet-q", lab.split()[-1].lower()); time.sleep(0.2); pg.click("#sheet-list button >> nth=0"); time.sleep(0.3)
             pg.goto(BASE + "#audit"); time.sleep(0.5)
+            # optional weights -> contamination by weight
+            for k, g in enumerate([12, 30, 25]):
+                pg.fill(f"#audit-current [data-wt] >> nth={k}", str(g)); pg.press(f"#audit-current [data-wt] >> nth={k}", "Tab"); time.sleep(0.3)
+            wl = pg.inner_text("#audit-current .note"); check("By weight" in wl and "3 of 3" in wl, f"audit by weight shown: {wl!r}")
+            pg.evaluate("() => scrollTo(0, 0)")
             pg.screenshot(path=f"{SHOTS}/07-audit.png", full_page=True)
             n = pg.inner_text("#audit-current .kpi > div >> nth=0")
             check(n.strip().startswith("3"), f"audit logged 3 items: {n!r}")
             pg.click("#a-finish"); time.sleep(0.3)
             check(pg.locator("#audit-history table").count() == 1, "audit history table shown")
             pg.goto(BASE + "#rules"); time.sleep(0.3); pg.screenshot(path=f"{SHOTS}/08-rules.png")
-            pg.goto(BASE + "#about"); time.sleep(0.3); pg.screenshot(path=f"{SHOTS}/09-about.png", full_page=True)
+            pg.goto(BASE + "#about"); time.sleep(0.3); pg.evaluate("() => scrollTo(0, 0)"); pg.screenshot(path=f"{SHOTS}/09-about.png", full_page=True)
         else:
             st = sample(pg, "Snack bag")
             while st == "question":
                 pg.click("#answer .opts button >> nth=0"); st = wait_answer(pg)
-            pg.screenshot(path=f"{SHOTS}/10-mobile-answer.png", full_page=True)
+            pg.evaluate("() => scrollTo(0, 0)"); pg.screenshot(path=f"{SHOTS}/10-mobile-answer.png", full_page=True)
             sw = pg.evaluate("() => document.documentElement.scrollWidth")
             check(sw <= vw + 1, f"mobile no horizontal overflow (scrollWidth={sw})")
-            pg.goto(BASE + "#audit"); time.sleep(0.3); pg.screenshot(path=f"{SHOTS}/11-mobile-audit.png", full_page=True)
+            pg.goto(BASE + "#audit"); time.sleep(0.3); pg.evaluate("() => scrollTo(0, 0)"); pg.screenshot(path=f"{SHOTS}/11-mobile-audit.png", full_page=True)
         ctx.close()
     b.close()
 
