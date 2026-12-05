@@ -19,7 +19,7 @@ Rightbin attacks the two ends of that problem:
 1. **At the moment of disposal**: item-level, city-specific answers, with questions for what a camera cannot see (grease, "is it a clear drink bottle", "does it have a battery").
 2. **Measurement**: a bin audit mode that turns a sample of a bin into a contamination rate, a list of the top wrong items, a before/after comparison and a printable sign that targets those items.
 
-**How we measure whether it works.** Offline, on held-out photos of real litter, we measure the share of items Rightbin would send into a recycling or compost stream they do not belong in (results below). In the field, the measure is the audit mode itself: the contamination rate of the same bin before and after Rightbin and its targeted sign are introduced.
+**How we measure whether it works.** Offline, on held-out photos of real litter, we measure the share of items (by count) Rightbin would send into a recycling or compost stream they do not belong in, and the share of recyclables it fails to send to recycling (results below). In the field, the measure is the audit mode itself: the contamination rate of the same bin before and after Rightbin and its targeted sign are introduced.
 
 ## Results (held-out, reproducible)
 
@@ -32,7 +32,9 @@ Rightbin attacks the two ends of that problem:
 | Seoul | Shipped head, top guess | 55.7% | 27.5% | 46.2% | 0.00 |
 | Seoul | **Rightbin** (head + questions + when-in-doubt) | 80.1% | 3.0% | 23.4% | 1.68 |
 
-433 held-out crops of real litter (TACO), split by photo. Question answers come from a simulated truthful user; with 10% of answers flipped, Rightbin still gets SF 83.1% / 5.8% and Seoul 71.6% / 6.2% (right bin / contaminating). Full tables, item top-1 and a material check on TrashNet and RealWaste: [eval/results.md](eval/results.md).
+433 held-out crops of real litter from 254 TACO photos, split by photo. Contamination is by item count, not weight.
+
+**What the numbers do and do not show.** Question answers come from a simulated user who answers from the item's attributes, which is optimistic. We bracket it: with 10% / 20% of answers wrong, Rightbin gets SF 83.1% / 80.4% right bin and 5.8% / 6.9% contaminating, Seoul 71.6% / 68.8% and 6.2% / 9.9%. With a user who answers "not sure" to everything, contamination stays at 2.1% (SF) / 0.5% (Seoul), because the fallback refuses to guess into recycling, but most items then fall back and recyclables are lost (SF 46%, Seoul 83% missed). So the fallback is what keeps recycling clean, and the questions are what recover the recyclables. The trade-off is visible even with truthful answers: in San Francisco, recyclables missed rise from 9.8% (top guess) to 16.5%; in Seoul they fall from 46.2% to 23.4%. Full tables, item top-1 and a material check on TrashNet and RealWaste: [eval/results.md](eval/results.md).
 
 ## How it works
 
@@ -59,7 +61,7 @@ photo -> CLIP ViT-B/32 image encoder (int8 ONNX, WebAssembly, on device)
 | Pack | Bins | Items | Named in source | Our reading of a general rule | Depend on a question |
 | --- | --- | --- | --- | --- | --- |
 | San Francisco | 4 | 55 | 46 | 9 | 4 |
-| Seoul | 13 | 55 | 46 | 9 | 7 |
+| Seoul | 13 | 55 | 45 | 10 | 7 |
 
 - San Francisco: [Recology - Your three carts](https://www.recology.com/recology-san-francisco/your-three-carts/), [What Goes Where](https://www.recology.com/recology-san-francisco/what-goes-where/).
 - Seoul: Korea's national separation rules, 「재활용가능자원의 분리수거 등에 관한 지침」 별표 1 (기후에너지환경부훈령 제18호, in force 2026-01-01) and the Ministry of Environment separation guideline (item dictionary and FAQ).
@@ -97,12 +99,13 @@ No accounts, no uploads, no analytics. Photos are processed in memory. Correctio
 - The evaluation's question answers come from a simulated, truthful user (we also report 10% random wrong answers). We have not yet run a study with people at real bins.
 - TACO crops are litter on the ground, which is harder than an item held up to a phone; the numbers are not a claim about every kitchen.
 - The "when in doubt" fallback trades some recyclables lost to landfill for cleaner recycling. The threshold is one constant.
+- First visit downloads the 89 MB int8 model (cached afterwards, then works offline). A smaller distilled encoder is the obvious next step for low-end phones and metered data.
 - Seoul districts can add local details (collection days, district bags) on top of the national rules.
 
 ## What's next
 
 1. A field pilot in a Yonsei University dormitory kitchen: audit the recycling and general bins for two weeks, introduce Rightbin plus the generated sign, audit again.
-2. More packs written with the people who run the programs (haulers, district offices), with a pack validator in CI.
+2. More packs written with the people who run the programs (haulers, district offices), (the pack validator already runs in CI on every push: `test/engine.test.mjs`).
 3. Multi-item photos (a whole bin top) with an open-vocabulary detector, to speed up audits.
 
 ## Credits and licenses

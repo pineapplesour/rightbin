@@ -125,10 +125,12 @@
  "noise": 0,
  "note": "Item recognition on the same crops: 32.6% top-1 zero-shot, 54.0% with the shipped head (fine-tuned, blended with zero-shot; 55 items). Litter photos are harder than a hand-held item: crushed, dirty and on the ground. Reproduce with ml/ and eval/run_eval.mjs.",
  "limits": [
-  "The question answers come from a simulated, truthful user. With 10% of answers flipped at random, Rightbin still cuts contamination, but less (see eval/results.md).",
+  "The question answers come from a simulated user who answers from the item's attributes, which is optimistic. With 10% or 20% wrong answers contamination rises to 6-10%; with a user who never answers it stays low (the fallback refuses to guess) but most recyclables are lost. See eval/results.md.",
+  "Contamination is measured as a share of items, not of weight.",
   "TACO crops are litter on the ground, not items held up to a phone. We have not yet run a study with people at real bins.",
   "The \"when in doubt\" fallback keeps recycling clean but sends some recyclables to landfill. The 80% threshold sets that trade-off and can be changed.",
   "Some rules are our reading of a general rule because the source does not name the item. They are marked \"our reading\" with the reason.",
+  "The first visit downloads the 89 MB model; after that it is cached and works offline.",
   "Korean rules come from the national guideline; individual Seoul districts can add their own details (for example collection days)."
  ]
 }

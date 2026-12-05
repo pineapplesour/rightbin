@@ -12,6 +12,7 @@ const site = path.join(here, '..', 'site');
 const [dataDir, outPath] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const siteOut = process.argv.includes('--site');
 const noise = Number((process.argv.find((a) => a.startsWith('--noise=')) || '--noise=0').split('=')[1]);
+const unsure = process.argv.includes('--unsure'); // user who answers "not sure" to every question
 const J = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const f32 = (b64) => { const b = Buffer.from(b64, 'base64'); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); };
 const loadHead = (p) => { const h = J(p); return { ...h, W: f32(h.W), b: f32(h.b) }; };
@@ -47,7 +48,7 @@ function runOne(emb, head, pack, truthItem, condValue, policy) {
     if (dec.done) return { bin: dec.bin, asked: asked.length, fallback: dec.reason === 'fallback' };
     asked.push(dec.question);
     const v = truthQ[dec.question];
-    if (v === undefined) continue; // user taps "not sure"
+    if (v === undefined || unsure) continue; // user taps "not sure"
     let ans = v;
     if (noise && rand() < noise) { const o = optionsOf(questions[dec.question]).filter((x) => x !== v); ans = o[Math.floor(rand() * o.length)]; }
     states = update(states, dec.question, ans, questions);
@@ -83,10 +84,10 @@ const policies = [
 const rows = [];
 for (const h of Object.keys(heads)) for (const p of Object.keys(packs)) for (const pol of policies) rows.push(evaluate(h, p, pol));
 const pct = (x) => (100 * x).toFixed(1) + '%';
-console.log(`noise=${noise}  n_test=${test.meta.length}`);
+console.log(`noise=${noise} unsure=${unsure}  n_test=${test.meta.length}`);
 console.log('head      pack   policy                     acc     contam  missed  q/item  fallback');
 for (const r of rows) console.log(`${r.head.padEnd(9)} ${r.pack.padEnd(6)} ${r.policy.padEnd(26)} ${pct(r.accuracy).padStart(6)}  ${pct(r.contamination).padStart(6)}  ${pct(r.missed_recyclables).padStart(6)}  ${r.questions_per_item.toFixed(2).padStart(5)}  ${pct(r.fallback_rate).padStart(6)}`);
-if (outPath) fs.writeFileSync(outPath, JSON.stringify({ noise, n_test: test.meta.length, rows }, null, 1));
+if (outPath) fs.writeFileSync(outPath, JSON.stringify({ noise, unsure, n_test: test.meta.length, rows }, null, 1));
 
 // ---- material-level robustness check on two other photo domains (TrashNet: single items on a white table,
 // RealWaste: items on a landfill sorting line). Neither was used for training.
@@ -139,10 +140,12 @@ if (siteOut) {
     material, noise: noise,
     note: `Item recognition on the same crops: ${pct(tr.test_item_top1_zeroshot)} top-1 zero-shot, ${pct(tr.test_item_top1_ensemble)} with the shipped head (fine-tuned, blended with zero-shot; 55 items). Litter photos are harder than a hand-held item: crushed, dirty and on the ground. Reproduce with ml/ and eval/run_eval.mjs.`,
     limits: [
-      'The question answers come from a simulated, truthful user. With 10% of answers flipped at random, Rightbin still cuts contamination, but less (see eval/results.md).',
+      'The question answers come from a simulated user who answers from the item\'s attributes, which is optimistic. With 10% or 20% wrong answers contamination rises to 6-10%; with a user who never answers it stays low (the fallback refuses to guess) but most recyclables are lost. See eval/results.md.',
+      'Contamination is measured as a share of items, not of weight.',
       'TACO crops are litter on the ground, not items held up to a phone. We have not yet run a study with people at real bins.',
       'The "when in doubt" fallback keeps recycling clean but sends some recyclables to landfill. The 80% threshold sets that trade-off and can be changed.',
       'Some rules are our reading of a general rule because the source does not name the item. They are marked "our reading" with the reason.',
+      'The first visit downloads the 89 MB model; after that it is cached and works offline.',
       'Korean rules come from the national guideline; individual Seoul districts can add their own details (for example collection days).',
     ],
   };

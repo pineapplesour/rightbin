@@ -70,6 +70,25 @@ The app uses `trained` + `ask+cond (tau=0.8, <=3 q)`.
 | trained | seoul | ask (tau=0.9, <=3 q) | 61.4% | 6.5% | 47.2% | 1.87 | 45.3% |
 | trained | seoul | ask+cond (tau=0.8, <=3 q) | 71.6% | 6.2% | 33.2% | 1.68 | 31.4% |
 
+## How much depends on the simulated user?
+
+The simulated user answers from the same item attributes the engine uses, so it is an optimistic user. To bracket that, the shipped policy was also run with users who answer wrongly 10% / 20% of the time, and with a user who answers "not sure" to every question (no information at all from questions).
+
+| User | City | Right bin | Contaminating | Recyclables missed | Fell back |
+|---|---|---|---|---|---|
+| Truthful (main result) | San Francisco | 86.8% | 3.7% | 16.5% | 14.3% |
+| Truthful (main result) | Seoul | 80.1% | 3.0% | 23.4% | 27.9% |
+| 10% of answers wrong | San Francisco | 83.1% | 5.8% | 19.2% | 14.3% |
+| 10% of answers wrong | Seoul | 71.6% | 6.2% | 33.2% | 31.4% |
+| 20% of answers wrong | San Francisco | 80.4% | 6.9% | 21.7% | 15.5% |
+| 20% of answers wrong | Seoul | 68.8% | 9.9% | 36.4% | 30.9% |
+| Answers "not sure" to everything | San Francisco | 69.3% | 2.1% | 46.2% | 62.4% |
+| Answers "not sure" to everything | Seoul | 37.9% | 0.5% | 82.5% | 83.6% |
+
+Read: the low contamination does not come from the answers. It comes from refusing to guess into recycling: even a user who never answers gets 2.1% (SF) and 0.5% (Seoul) contamination, but then most items fall back to the "when in doubt" bin and recyclables are lost. Good answers are what recover the recyclables (Seoul: 82.5% missed with no answers, 23.4% with truthful answers). A study with people answering at real bins is still to do.
+
+Contamination here is a share of **items**, not of weight (industry figures such as 16.9% are by weight).
+
 ## Material check on other photo domains (not used for training)
 
 Predicted item -> its material, compared with the dataset's class (TrashNet "trash" and RealWaste "Miscellaneous Trash" excluded).

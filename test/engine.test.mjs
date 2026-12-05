@@ -1,4 +1,4 @@
-// node --test test/
+// node --test test/engine.test.mjs   (also the pack validator: every site/packs/*.json is checked)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
@@ -6,7 +6,7 @@ import { buildStates, binDist, decide, update, chooseQuestion, ruleFor } from '.
 
 const J = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const items = J('../site/data/items.json');
-const packs = { sf: J('../site/packs/sf.json'), seoul: J('../site/packs/seoul.json') };
+const packs = Object.fromEntries(fs.readdirSync(new URL('../site/packs/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => [f.replace('.json', ''), J('../site/packs/' + f)]));
 const Q = items.questions;
 const onehot = (id) => items.items.map((it) => (it.id === id ? 1 : 0));
 const mix = (pairs) => { const p = items.items.map(() => 0); for (const [id, w] of pairs) p[items.items.findIndex((it) => it.id === id)] = w; return p; };
